@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest, saveToken } from "../api/client";
 import Alert from "../components/Alert";
 import AuthLayout from "../components/AuthLayout";
@@ -7,6 +7,7 @@ import FormField from "../components/FormField";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -26,7 +27,13 @@ function Login() {
         return;
       }
       saveToken(res.data.token);
-      navigate("/katalog");
+      const tujuan = location.state?.from?.pathname;
+      navigate(
+        typeof tujuan === "string" && tujuan.startsWith("/")
+          ? tujuan
+          : "/katalog",
+        { replace: true },
+      );
     } catch (err) {
       setError(err.message);
     } finally {

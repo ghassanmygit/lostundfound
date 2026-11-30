@@ -29,10 +29,29 @@ const insertKlaim = async ({
   return result.insertId;
 };
 
+// Nama, nomor WA, dan loker dipakai notifikasi. Field lama tidak diubah.
 const findKlaimById = async (idKlaim) => {
-  const sql = `SELECT ${selectFields} ${fromKlaim} WHERE k.id_klaim = ?`;
+  const sql = `SELECT ${selectFields},
+    p.nama AS namaPengklaim, p.no_wa AS noWaPengklaim,
+    lk.nomor_loker AS nomorLoker
+    ${fromKlaim}
+    LEFT JOIN pengguna p ON p.id_pengguna = k.id_pengklaim
+    LEFT JOIN penempatan_loker pl
+      ON pl.id_laporan = l.id_laporan AND pl.tanggal_keluar IS NULL
+    LEFT JOIN loker lk ON lk.id_loker = pl.id_loker
+    WHERE k.id_klaim = ?`;
   const [rows] = await db.execute(sql, [idKlaim]);
   return rows[0] ?? null;
+};
+
+// Kolom notifikasi tidak ikut ke respons API yang sudah ada.
+const tanpaKolomNotifikasi = (klaim) => {
+  if (!klaim) return klaim;
+  const data = { ...klaim };
+  delete data.namaPengklaim;
+  delete data.noWaPengklaim;
+  delete data.nomorLoker;
+  return data;
 };
 
 const findKlaimByPengklaim = async (idPengklaim) => {
@@ -134,6 +153,7 @@ module.exports = {
   tolakKlaimLain,
   insertKlaim,
   findKlaimById,
+  tanpaKolomNotifikasi,
   findKlaimByPengklaim,
   existsKlaimByStatus,
   findKandidatHilang,

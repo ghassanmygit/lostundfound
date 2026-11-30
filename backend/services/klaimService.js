@@ -65,7 +65,9 @@ const createKlaim = async (idPengklaim, data, file) => {
     status: statusKlaimPending,
   });
 
-  return klaimModel.findKlaimById(idKlaim);
+  return klaimModel.tanpaKolomNotifikasi(
+    await klaimModel.findKlaimById(idKlaim),
+  );
 };
 
 const getKlaimSaya = (idPengklaim) =>

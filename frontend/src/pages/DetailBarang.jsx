@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { apiRequest, clearToken } from "../api/client";
 import Alert from "../components/Alert";
+import TombolBagikan from "../components/TombolBagikan";
 import { formatTanggal, urlFoto } from "../utils/format";
 import "./Katalog.css";
 import FormKlaim from "../components/FormKlaim";
@@ -90,6 +91,7 @@ function DetailBarang({ jenis = "temuan" }) {
               <dt>{t.tanggal}</dt>
               <dd>{formatTanggal(barang.tanggal)}</dd>
             </dl>
+            <TombolBagikan />
             {bisaKlaim && (
               <FormKlaim
                 idLaporan={barang.idLaporan}

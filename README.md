@@ -1,6 +1,6 @@
 # Lost & Found — Website Barang Hilang dan Temuan
 
-Repositori untuk Website Lost and Found oleh **Kelompok 6 Rekayasa Perangkat Lunak - 3D**. Sistem terdiri dari backend (Node.js, Express, MySQL) dan frontend (React, Vite) yang mencakup FR-01 (Autentikasi), FR-02 (Manajemen Laporan), FR-03 (Katalog dan Pencarian), FR-04 (Pengajuan Klaim), FR-05 (Validasi Klaim), FR-06 (Manajemen Loker), FR-07 (Verifikasi Laporan Temuan), dan FR-09 (Konfirmasi Penjemputan). FR-08 (Notifikasi) belum dikerjakan.
+Repositori untuk Website Lost and Found oleh **Kelompok 6 Rekayasa Perangkat Lunak - 3D**. Sistem terdiri dari backend (Node.js, Express, MySQL) dan frontend (React, Vite) yang mencakup FR-01 (Autentikasi), FR-02 (Manajemen Laporan), FR-03 (Katalog dan Pencarian), FR-04 (Pengajuan Klaim), FR-05 (Validasi Klaim), FR-06 (Manajemen Loker), FR-07 (Verifikasi Laporan Temuan), FR-08 (Notifikasi WhatsApp saat klaim disetujui atau ditolak), FR-09 (Konfirmasi Penjemputan), dan FR-10 (Berbagi Informasi).
 
 **Anggota:**
 
@@ -35,7 +35,8 @@ Riwayat commit tiap fitur dapat dilihat lewat awalan pesan commit (mis. `feat(FR
 | FR-06 | Manajemen Loker           | UC-05                                                | Selesai (penempatan dan pengosongan loker saat serah)    |
 | FR-07 | Verifikasi Laporan Temuan | UC-05 Input dan Penempatan Loker                     | Selesai                                                  |
 | FR-09 | Konfirmasi Penjemputan    | Satpam menyerahkan barang kepada pemilik             | Selesai                                                  |
-| FR-08 | Notifikasi                | Pemberitahuan ke pengguna                            | Belum dikerjakan                                         |
+| FR-08 | Notifikasi                | Pemberitahuan ke pengguna                            | Selesai (WhatsApp saja, saat klaim disetujui atau ditolak) |
+| FR-10 | Berbagi Informasi         | Menyalin tautan halaman detail barang                | Selesai                                                  |
 
 ### FR-01 — Autentikasi (UC-01 Registrasi Akun dan UC-02 Login Sistem)
 
@@ -154,6 +155,19 @@ Keputusan: foto bukti diwajibkan agar Satpam punya pembanding saat memvalidasi, 
 | Hasil    | Setujui: klaim `Disetujui`, laporan temuan `Diklaim`. Tolak: klaim `Ditolak` + `alasan_penolakan` (wajib, maksimal 255 karakter) |
 | Error    | `400` validasi, `403` peran, `404` klaim tidak ada, `409` klaim sudah diproses atau barang tidak lagi tersedia |
 
+### FR-08 — Notifikasi WhatsApp
+
+Setelah Satpam menyetujui atau menolak klaim dan transaksi berhasil disimpan, pengaju mendapat pesan WhatsApp. Nomor diambil dari `pengguna.no_wa`. Pesan setuju meminta pengaju mengambil barang di pos satpam, membawa kartu identitas kampus, dan menyebut nomor loker bila ada. Pesan tolak menyertakan alasan penolakan dan memberitahu bahwa klaim baru boleh diajukan dengan bukti yang lebih spesifik.
+
+Pengiriman lewat API Fonnte (`POST https://api.fonnte.com/send`) tidak ditunggu oleh respons HTTP. Jika nomor kosong, pengiriman dilewati. Jika Fonnte menolak atau waktu habis, kegagalan hanya dicatat di log server; keputusan klaim tetap berhasil dan bentuk respons API tidak berubah. Klaim lain yang otomatis tertolak saat satu klaim disetujui tidak diberi pesan.
+
+| Mode | `FONNTE_TOKEN` | Perilaku |
+| ---- | -------------- | -------- |
+| Sandbox | Kosong | API tidak dipanggil. Pesan dicetak di terminal: `[WA-SANDBOX] <nomor>: <pesan>` |
+| Kirim sungguhan | Terisi | Pesan dikirim ke nomor tersebut |
+
+Uji dari folder `backend/`: `node scripts/tesWA.js <nomor> "<pesan>"`.
+
 ### FR-09 — Konfirmasi Penjemputan (dan pengosongan loker, FR-06)
 
 | Aspek    | Keterangan |
@@ -163,6 +177,10 @@ Keputusan: foto bukti diwajibkan agar Satpam punya pembanding saat memvalidasi, 
 | Proses   | Dalam satu transaksi: klaim menjadi `Selesai`, laporan temuan menjadi `Selesai`, `penempatan_loker.tanggal_keluar` diisi, loker kembali `kosong`, dan laporan hilang yang tertaut ditutup (`Selesai`) |
 | Penautan | `idLaporanHilang` tidak dikirim: memakai tautan dari klaim; `null`: tidak ada laporan hilang; angka: laporan hilang pilihan Satpam. Laporan harus milik pengaju klaim, berjenis hilang, dan berstatus Dicari; jika tidak, `400` dan seluruh transaksi dibatalkan |
 | Error    | `409` jika klaim belum berstatus Disetujui |
+
+### FR-10 — Berbagi Informasi
+
+Di halaman detail laporan temuan maupun hilang, tombol "Bagikan" menyalin URL unik halaman itu (tanpa query atau hash) ke papan klip agar tautan bisa ditempel di grup kelas atau media sosial. Tautan hanya membuka halaman bagi pengguna kampus yang sudah login; pengunjung yang belum login diarahkan ke halaman masuk, lalu dikembalikan ke halaman barang tersebut setelah berhasil masuk.
 
 ### Pengembangan di luar FR
 
@@ -183,6 +201,7 @@ Ditambahkan agar sistem tidak menumpuk data dan mudah dipakai, tanpa mengubah al
 | Status laporan                        | "Menunggu Verifikasi" → "Tersedia" atau "Ditolak" → "Diklaim" → "Selesai" (temuan); "Dicari" → "Selesai" (hilang). Klaim: Pending → Disetujui atau Ditolak → Selesai                                                                                                                               | Menandai tahap tiap laporan                                                                              |
 | Tabel `loker` dan `penempatan_loker`  | Loker mencatat nomor dan status (`kosong`/`terisi`); penempatan menghubungkan laporan, loker, dan satpam beserta tanggal masuk dan keluar                                                                   | Satu loker dipakai berkali-kali, sehingga perlu catatan riwayat. `tanggal_keluar` belum dipakai          |
 | Pengiriman email verifikasi           | Tautan dicetak di terminal server                                                                                                                                                                           | Belum ada layanan email. Alur sama, tinggal diganti dengan `nodemailer`                                  |
+| Notifikasi WhatsApp (FR-08)           | Dikirim setelah commit setujui atau tolak klaim. Token kosong: cetak `[WA-SANDBOX]` di terminal                                                                                                             | Kegagalan kirim tidak boleh membatalkan keputusan Satpam                                                  |
 | Pengalihan sesuai peran setelah login | API mengembalikan token dan `role`                                                                                                                                                                          | Pengalihan halaman dilakukan frontend                                                                    |
 | Sesi                                  | Token JWT                                                                                                                                                                                                   | Lebih sederhana untuk frontend terpisah                                                                  |
 
@@ -290,15 +309,15 @@ Semua file berada di folder `backend/`.
 | Utils       | `utils/upload.js`                                                                                                                              | Upload foto (multer): batas ukuran, nama file acak                                     |
 | Utils       | `utils/errorHandler.js`, `utils/appError.js`, `utils/db.js`                                                                                    | Penanganan error terpusat dan koneksi pool MySQL                                       |
 
-Komponen FR-04, FR-05, dan FR-09:
+Komponen FR-04, FR-05, FR-08, dan FR-09:
 
 | Lapisan    | File |
 | ---------- | ---- |
 | Route      | `routes/klaimRoutes.js` |
 | Controller | `controllers/klaimController.js`, `controllers/validasiKlaimController.js`, `controllers/penjemputanController.js` |
-| Service    | `services/klaimService.js`, `services/validasiKlaimService.js`, `services/penjemputanService.js` |
+| Service    | `services/klaimService.js`, `services/validasiKlaimService.js`, `services/penjemputanService.js`, `services/waService.js` |
 | Model      | `models/klaimModel.js` |
-| Utils      | `utils/klaimValidators.js` |
+| Utils      | `utils/klaimValidators.js`, `utils/waMessages.js` |
 
 Prinsip yang diterapkan: penamaan camelCase, pemisahan tanggung jawab per lapisan (SRP), konstanta alih-alih angka langsung (DRY), validasi input sebelum menyentuh database, query berparameter untuk mencegah SQL injection, kata sandi di-hash, transaksi untuk perubahan yang saling terkait, dan error handling terpusat.
 
@@ -323,6 +342,7 @@ Isi `.env`:
 | `JWT_EXPIRES_IN`                               | Masa berlaku token (mis. `1d`)                                           |
 | `ALLOWED_EMAIL_DOMAINS`                        | Domain email kampus, dipisah koma (mis. `mhs.uinjkt.ac.id,uinjkt.ac.id`) |
 | `APP_BASE_URL`                                 | Alamat dasar untuk tautan verifikasi                                     |
+| `FONNTE_TOKEN`                                 | Token Fonnte untuk WhatsApp. Kosong = mode sandbox: pesan dicetak di konsol, API tidak dipanggil |
 
 File `.env` tidak ikut di-commit. Tautan verifikasi muncul di terminal server dengan awalan `[VERIFIKASI]`.
 
@@ -338,7 +358,7 @@ Frontend berjalan di `http://localhost:5173`. Vite meneruskan `/api` dan `/uploa
 
 ### Batasan Saat Ini
 
-- Tautan verifikasi belum dikirim lewat email (dicetak di terminal server dengan awalan `[VERIFIKASI]`), dan notifikasi WhatsApp/email (FR-08) belum ada.
+- Tautan verifikasi belum dikirim lewat email (dicetak di terminal server dengan awalan `[VERIFIKASI]`). Notifikasi email belum ada. WhatsApp (FR-08) hanya dikirim saat klaim disetujui atau ditolak; jika `FONNTE_TOKEN` kosong, pesan dicetak di terminal dengan awalan `[WA-SANDBOX]`.
 - Belum ada fitur lupa kata sandi dan pembatasan jumlah percobaan login (rate limiting).
 - Tipe foto dicek dari `mimetype` yang dikirim klien, belum dari isi file.
 - Foto di `/uploads` dapat dibuka siapa pun yang mengetahui nama filenya. Nama file acak sehingga sulit ditebak, tetapi belum ada kontrol akses per foto.

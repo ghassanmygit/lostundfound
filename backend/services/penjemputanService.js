@@ -108,7 +108,9 @@ const konfirmasiPenjemputan = async (idKlaimParam, data = {}) => {
     }
   });
 
-  return klaimModel.findKlaimById(idKlaim);
+  return klaimModel.tanpaKolomNotifikasi(
+    await klaimModel.findKlaimById(idKlaim),
+  );
 };
 
 module.exports = {

@@ -225,6 +225,12 @@
   margin: 0;
 }
 
+.detail-isi > .btn {
+  width: auto;
+  margin: 6px 0 20px;
+  padding: 0 28px;
+}
+
 .detail dt {
   font-size: 0.78rem;
   color: var(--teks-redup);

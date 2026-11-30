@@ -1,9 +1,14 @@
 const klaimModel = require("../models/klaimModel");
 const laporanModel = require("../models/laporanModel");
+const { kirimWA } = require("./waService");
 const AppError = require("../utils/appError");
 const { withTransaction } = require("../utils/transaction");
 const { validateIdKlaim } = require("../utils/klaimValidators");
 const { validateTolak } = require("../utils/verifikasiValidators");
+const {
+  pesanKlaimDisetujui,
+  pesanKlaimDitolak,
+} = require("../utils/waMessages");
 
 const statusKlaimPending = "Pending";
 const statusKlaimDisetujui = "Disetujui";
@@ -29,6 +34,12 @@ const getKlaimMenunggu = async (connection, idKlaim) => {
 };
 
 const getKlaimPending = () => klaimModel.findKlaimByStatus(statusKlaimPending);
+
+// Setelah commit. Tidak ditunggu, dan kirimWA tidak melempar.
+const beriTahuPengklaim = (klaim, pesan) => {
+  if (!klaim) return;
+  kirimWA(klaim.noWaPengklaim, pesan);
+};
 
 const setujuiKlaim = async (idValidator, idKlaimParam) => {
   throwIfInvalid(validateIdKlaim(idKlaimParam));
@@ -68,7 +79,16 @@ const setujuiKlaim = async (idValidator, idKlaimParam) => {
     );
   });
 
-  return klaimModel.findKlaimById(idKlaim);
+  const klaim = await klaimModel.findKlaimById(idKlaim);
+  beriTahuPengklaim(
+    klaim,
+    pesanKlaimDisetujui({
+      nama: klaim?.namaPengklaim,
+      namaBarang: klaim?.namaBarang,
+      nomorLoker: klaim?.nomorLoker,
+    }),
+  );
+  return klaimModel.tanpaKolomNotifikasi(klaim);
 };
 
 const tolakKlaim = async (idValidator, idKlaimParam, data) => {
@@ -84,7 +104,16 @@ const tolakKlaim = async (idValidator, idKlaimParam, data) => {
     });
   });
 
-  return klaimModel.findKlaimById(idKlaim);
+  const klaim = await klaimModel.findKlaimById(idKlaim);
+  beriTahuPengklaim(
+    klaim,
+    pesanKlaimDitolak({
+      nama: klaim?.namaPengklaim,
+      namaBarang: klaim?.namaBarang,
+      alasan: klaim?.alasanPenolakan,
+    }),
+  );
+  return klaimModel.tanpaKolomNotifikasi(klaim);
 };
 
 module.exports = { getKlaimPending, setujuiKlaim, tolakKlaim };
