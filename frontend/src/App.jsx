@@ -12,12 +12,13 @@ import LoginPetugas from "./pages/LoginPetugas";
 import Registrasi from "./pages/Registrasi";
 import KlaimSaya from "./pages/KlaimSaya";
 import KlaimSatpam from "./pages/KlaimSatpam";
+import PublicLayout from "./components/PublicLayout";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/" element={<Navigate to="/katalog" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/petugas" element={<LoginPetugas />} />
         <Route path="/registrasi" element={<Registrasi />} />
@@ -26,7 +27,7 @@ function App() {
           element={<KirimUlangVerifikasi />}
         />
 
-        <Route element={<ProtectedRoute />}>
+        <Route element={<PublicLayout />}>
           <Route path="/katalog" element={<Katalog key="temuan" />} />
           <Route path="/katalog/:id" element={<DetailBarang />} />
           <Route
@@ -37,6 +38,9 @@ function App() {
             path="/hilang/:id"
             element={<DetailBarang key="hilang" jenis="hilang" />}
           />
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
           <Route path="/lapor" element={<LaporBarang />} />
           <Route path="/laporan-saya" element={<LaporanSaya />} />
           <Route path="/klaim-saya" element={<KlaimSaya />} />

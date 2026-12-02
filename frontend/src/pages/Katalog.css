@@ -278,3 +278,25 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+
+/* Layar kecil: kategori dan tombol Cari sebaris di bawah kolom pencarian. */
+@media (max-width: 699px) {
+  .filter input {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .filter select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .filter .btn {
+    flex: 0 0 auto;
+  }
+
+  .paging {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

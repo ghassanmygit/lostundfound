@@ -1,14 +1,15 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { clearToken } from "../api/client";
 import { getSession } from "../utils/auth";
 
 function Navbar() {
   const navigate = useNavigate();
+  const location = useLocation();
   const session = getSession();
 
   const handleKeluar = () => {
     clearToken();
-    navigate("/login");
+    navigate("/katalog");
   };
 
   return (
@@ -29,15 +30,34 @@ function Navbar() {
           )}
           <NavLink to="/katalog">Temuan</NavLink>
           <NavLink to="/hilang">Hilang</NavLink>
-          <NavLink to="/lapor">Lapor</NavLink>
-          <NavLink to="/laporan-saya">Laporan Saya</NavLink>
+          {session && <NavLink to="/lapor">Lapor</NavLink>}
+          {session && <NavLink to="/laporan-saya">Laporan Saya</NavLink>}
           {session?.role === "civitas" && (
             <NavLink to="/klaim-saya">Klaim Saya</NavLink>
           )}
         </nav>
-        <button type="button" className="navbar-keluar" onClick={handleKeluar}>
-          Keluar
-        </button>
+        {session ? (
+          <button
+            type="button"
+            className="navbar-keluar"
+            onClick={handleKeluar}
+          >
+            Keluar
+          </button>
+        ) : (
+          <span className="navbar-akun">
+            <Link
+              className="navbar-keluar"
+              to="/login"
+              state={{ from: location }}
+            >
+              Masuk
+            </Link>
+            <Link className="navbar-keluar navbar-daftar" to="/registrasi">
+              Daftar
+            </Link>
+          </span>
+        )}
       </div>
     </header>
   );

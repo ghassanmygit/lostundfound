@@ -84,6 +84,9 @@ function Login() {
       <p className="auth-switch">
         Belum punya akun? <Link to="/registrasi">Daftar</Link>
       </p>
+      <p className="auth-links">
+        <Link to="/katalog">Lihat katalog tanpa masuk</Link>
+      </p>
       <p className="auth-staf">
         <Link className="link-gelap" to="/petugas">
           Masuk sebagai petugas

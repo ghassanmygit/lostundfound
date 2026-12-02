@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { apiRequest, clearToken } from "../api/client";
 import Alert from "../components/Alert";
 import TombolBagikan from "../components/TombolBagikan";
@@ -28,6 +28,7 @@ function DetailBarang({ jenis = "temuan" }) {
   const t = teks[jenis];
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [barang, setBarang] = useState(null);
   const [error, setError] = useState({ message: "", details: [] });
 
@@ -40,22 +41,17 @@ function DetailBarang({ jenis = "temuan" }) {
         if (!batal) setBarang(res.data);
       })
       .catch((err) => {
-        if (batal) return;
-        if (err.status === 401) {
-          clearToken();
-          navigate("/login");
-          return;
-        }
-        setError({ message: err.message, details: err.details });
+        if (!batal) setError({ message: err.message, details: err.details });
       });
     return () => {
       batal = true;
     };
-  }, [t.api, id, navigate]);
+  }, [t.api, id]);
 
   const foto = barang && urlFoto(barang.fotoBarang);
 
-  const bisaKlaim = jenis === "temuan" && getSession()?.role === "civitas";
+  const session = getSession();
+  const bisaKlaim = jenis === "temuan" && session?.role === "civitas";
 
   const keKlaimSaya = (pesan) => navigate("/klaim-saya", { state: { pesan } });
   const sessionHabis = () => {
@@ -98,6 +94,15 @@ function DetailBarang({ jenis = "temuan" }) {
                 onBerhasil={keKlaimSaya}
                 onSessionHabis={sessionHabis}
               />
+            )}
+            {jenis === "temuan" && !session && (
+              <p className="catatan">
+                Merasa ini barang Anda?{" "}
+                <Link to="/login" state={{ from: location }}>
+                  Masuk
+                </Link>{" "}
+                untuk mengajukan klaim.
+              </p>
             )}
             {jenis === "hilang" && (
               <p className="catatan">

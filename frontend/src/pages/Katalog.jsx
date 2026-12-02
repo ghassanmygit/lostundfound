@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { apiRequest, clearToken } from "../api/client";
+import { useSearchParams } from "react-router-dom";
+import { apiRequest } from "../api/client";
 import Alert from "../components/Alert";
 import KartuBarang from "../components/KartuBarang";
 import { kategoriList } from "../utils/format";
@@ -21,7 +21,6 @@ const teks = {
 
 function Katalog({ jenis = "temuan" }) {
   const t = teks[jenis];
-  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const cari = params.get("cari") ?? "";
   const kategori = params.get("kategori") ?? "";
@@ -45,13 +44,7 @@ function Katalog({ jenis = "temuan" }) {
         if (!batal) setHasil({ data: res.data, meta: res.meta });
       })
       .catch((err) => {
-        if (batal) return;
-        if (err.status === 401) {
-          clearToken();
-          navigate("/login");
-          return;
-        }
-        setError(err.message);
+        if (!batal) setError(err.message);
       })
       .finally(() => {
         if (!batal) setLoading(false);
@@ -60,7 +53,7 @@ function Katalog({ jenis = "temuan" }) {
     return () => {
       batal = true;
     };
-  }, [t.api, cari, kategori, halaman, navigate]);
+  }, [t.api, cari, kategori, halaman]);
 
   const ubahFilter = (perubahan) => {
     const next = new URLSearchParams(params);

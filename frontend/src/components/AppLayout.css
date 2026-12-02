@@ -81,6 +81,26 @@
   background: rgb(255 255 255 / 0.15);
 }
 
+.navbar-akun {
+  display: flex;
+  gap: 8px;
+}
+
+a.navbar-keluar {
+  text-decoration: none;
+}
+
+.navbar-daftar {
+  color: var(--biru-tua);
+  background: var(--kuning);
+  border-color: var(--kuning);
+}
+
+.navbar-daftar:hover {
+  background: var(--kuning);
+  filter: brightness(0.95);
+}
+
 /* Layar kecil: menu turun ke baris kedua, tetap di atas. */
 @media (max-width: 699px) {
   .navbar-inner {
@@ -98,12 +118,27 @@
   .navbar-menu {
     order: 3;
     flex: 0 0 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 4px;
     margin-top: 8px;
     padding-bottom: 2px;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+
+  .navbar-brand {
+    min-width: 0;
+    gap: 8px;
+    font-size: 0.95rem;
+  }
+
+  .navbar-akun {
+    gap: 6px;
+  }
+
+  .navbar-keluar {
+    padding: 5px 12px;
+    font-size: 0.8rem;
   }
 
   .navbar-menu a {
