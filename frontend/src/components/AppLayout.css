@@ -81,22 +81,17 @@
   background: rgb(255 255 255 / 0.15);
 }
 
-.navbar-akun {
-  display: flex;
-  gap: 8px;
-}
-
 a.navbar-keluar {
   text-decoration: none;
 }
 
-.navbar-daftar {
+.navbar-masuk {
   color: var(--biru-tua);
   background: var(--kuning);
   border-color: var(--kuning);
 }
 
-.navbar-daftar:hover {
+.navbar-masuk:hover {
   background: var(--kuning);
   filter: brightness(0.95);
 }
@@ -130,10 +125,6 @@ a.navbar-keluar {
     min-width: 0;
     gap: 8px;
     font-size: 0.95rem;
-  }
-
-  .navbar-akun {
-    gap: 6px;
   }
 
   .navbar-keluar {

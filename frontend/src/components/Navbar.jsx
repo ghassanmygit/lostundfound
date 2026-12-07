@@ -47,14 +47,11 @@ function Navbar() {
         ) : (
           <span className="navbar-akun">
             <Link
-              className="navbar-keluar"
+              className="navbar-keluar navbar-masuk"
               to="/login"
               state={{ from: location }}
             >
               Masuk
-            </Link>
-            <Link className="navbar-keluar navbar-daftar" to="/registrasi">
-              Daftar
             </Link>
           </span>
         )}

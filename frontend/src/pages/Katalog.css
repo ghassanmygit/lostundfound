@@ -300,3 +300,80 @@
     justify-content: center;
   }
 }
+
+@supports (appearance: base-select) {
+  .filter select,
+  .filter select::picker(select) {
+    appearance: base-select;
+  }
+
+  .filter select {
+    background-image: none;
+    padding-right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .filter select::picker-icon {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231f4e9c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    display: flex;
+    transition: rotate 0.25s ease;
+  }
+
+  .filter select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  .filter select::picker(select) {
+    margin-top: 8px;
+    padding: 8px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--putih);
+    box-shadow: 0 14px 36px rgb(22 55 110 / 0.22);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+
+  .filter select:open::picker(select) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    .filter select:open::picker(select) {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  .filter select option {
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    color: var(--teks);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .filter select option:hover,
+  .filter select option:focus-visible {
+    background: var(--biru-muda);
+  }
+
+  .filter select option:checked {
+    font-weight: 600;
+    color: var(--biru-tua);
+    background: var(--biru-muda);
+  }
+
+  .filter select option::checkmark {
+    color: var(--kuning);
+  }
+}

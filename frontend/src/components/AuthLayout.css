@@ -166,13 +166,13 @@
 
 /* Kartu lipat: hanya di layar kecil. Di desktop selalu terbuka. */
 @media (max-width: 899px) {
-  .auth--lipat .auth-brand {
+  .auth-brand {
     flex: 1;
     justify-content: center;
     padding-bottom: 28px;
   }
 
-  .auth--lipat .auth-panel {
+  .auth-panel {
     flex: none;
   }
 
