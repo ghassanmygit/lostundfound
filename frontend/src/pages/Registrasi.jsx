@@ -4,8 +4,10 @@ import { apiRequest } from "../api/client";
 import Alert from "../components/Alert";
 import AuthLayout from "../components/AuthLayout";
 import FormField from "../components/FormField";
+import useJudul from "../utils/useJudul";
 
 function Registrasi() {
+  useJudul("Daftar");
   const [form, setForm] = useState({
     nama: "",
     email: "",

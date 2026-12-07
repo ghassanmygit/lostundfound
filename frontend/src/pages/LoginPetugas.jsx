@@ -4,8 +4,10 @@ import { apiRequest, clearToken, saveToken } from "../api/client";
 import Alert from "../components/Alert";
 import AuthLayout from "../components/AuthLayout";
 import FormField from "../components/FormField";
+import useJudul from "../utils/useJudul";
 
 function LoginPetugas() {
+  useJudul("Masuk Petugas");
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

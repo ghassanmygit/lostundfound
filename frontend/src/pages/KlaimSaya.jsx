@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest, clearToken } from "../api/client";
 import Alert from "../components/Alert";
 import { formatTanggal, urlFoto } from "../utils/format";
+import useJudul from "../utils/useJudul";
 import "./Katalog.css";
 import "./LaporanSaya.css";
 import "./KlaimSaya.css";
@@ -14,6 +15,7 @@ const keterangan = {
 };
 
 function KlaimSaya() {
+  useJudul("Klaim Saya");
   const navigate = useNavigate();
   const { state } = useLocation();
   const [daftar, setDaftar] = useState(null);

@@ -3,12 +3,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest, clearToken } from "../api/client";
 import Alert from "../components/Alert";
 import { formatTanggal, urlFoto } from "../utils/format";
+import useJudul from "../utils/useJudul";
 import "./Katalog.css";
 import "./LaporanSaya.css";
 
 const slugStatus = (status) => status.toLowerCase().replace(/\s+/g, "-");
 
 function LaporanSaya() {
+  useJudul("Laporan Saya");
   const navigate = useNavigate();
   const { state } = useLocation();
   const [daftar, setDaftar] = useState(null);

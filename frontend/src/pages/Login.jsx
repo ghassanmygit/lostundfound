@@ -4,8 +4,10 @@ import { apiRequest, saveToken } from "../api/client";
 import Alert from "../components/Alert";
 import AuthLayout from "../components/AuthLayout";
 import FormField from "../components/FormField";
+import useJudul from "../utils/useJudul";
 
 function Login() {
+  useJudul("Masuk");
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState("");

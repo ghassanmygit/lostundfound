@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiRequest, clearToken } from "../api/client";
 import Alert from "../components/Alert";
+import useJudul from "../utils/useJudul";
 import KartuVerifikasi from "../components/KartuVerifikasi";
 import "./DashboardSatpam.css";
 import "./Katalog.css";
@@ -9,6 +10,7 @@ import "./Katalog.css";
 const tanpaNotice = { type: "ok", message: "", details: [] };
 
 function DashboardSatpam() {
+  useJudul("Verifikasi Laporan");
   const navigate = useNavigate();
   const [laporan, setLaporan] = useState([]);
   const [loker, setLoker] = useState([]);

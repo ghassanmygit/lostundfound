@@ -7,6 +7,7 @@ import { formatTanggal, urlFoto } from "../utils/format";
 import "./Katalog.css";
 import FormKlaim from "../components/FormKlaim";
 import { getSession } from "../utils/auth";
+import useJudul from "../utils/useJudul";
 import "./KlaimSaya.css";
 
 const teks = {
@@ -30,6 +31,11 @@ function DetailBarang({ jenis = "temuan" }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [barang, setBarang] = useState(null);
+  useJudul(
+    barang
+      ? barang.namaBarang
+      : `Detail Barang ${jenis === "hilang" ? "Hilang" : "Temuan"}`,
+  );
   const [error, setError] = useState({ message: "", details: [] });
 
   useEffect(() => {

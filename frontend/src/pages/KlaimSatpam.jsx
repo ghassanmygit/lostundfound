@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { apiRequest, clearToken } from "../api/client";
 import Alert from "../components/Alert";
 import KartuKlaim from "../components/KartuKlaim";
+import useJudul from "../utils/useJudul";
 import "./DashboardSatpam.css";
 import "./Katalog.css";
 import "./KlaimSatpam.css";
@@ -10,6 +11,7 @@ import "./KlaimSatpam.css";
 const tanpaNotice = { type: "ok", message: "", details: [] };
 
 function KlaimSatpam() {
+  useJudul("Validasi Klaim");
   const navigate = useNavigate();
   const [pending, setPending] = useState([]);
   const [disetujui, setDisetujui] = useState([]);

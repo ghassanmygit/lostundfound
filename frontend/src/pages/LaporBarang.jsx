@@ -3,9 +3,11 @@ import { useNavigate } from "react-router-dom";
 import FormLaporHilang from "../components/FormLaporHilang";
 import FormLaporTemuan from "../components/FormLaporTemuan";
 import { getSession } from "../utils/auth";
+import useJudul from "../utils/useJudul";
 import "./LaporBarang.css";
 
 function LaporBarang() {
+  useJudul("Lapor Barang");
   const navigate = useNavigate();
   const bolehLaporHilang = getSession()?.role === "civitas";
   const [jenis, setJenis] = useState("temuan");

@@ -4,8 +4,10 @@ import { apiRequest } from "../api/client";
 import Alert from "../components/Alert";
 import AuthLayout from "../components/AuthLayout";
 import FormField from "../components/FormField";
+import useJudul from "../utils/useJudul";
 
 function KirimUlangVerifikasi() {
+  useJudul("Kirim Ulang Verifikasi");
   const [email, setEmail] = useState("");
   const [result, setResult] = useState({
     type: "ok",

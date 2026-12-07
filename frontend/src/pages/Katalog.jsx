@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/client";
 import Alert from "../components/Alert";
 import KartuBarang from "../components/KartuBarang";
+import useJudul from "../utils/useJudul";
 import { kategoriList } from "../utils/format";
 import "./Katalog.css";
 
@@ -20,6 +21,7 @@ const teks = {
 };
 
 function Katalog({ jenis = "temuan" }) {
+  useJudul(jenis === "hilang" ? "Barang Hilang" : "Katalog Temuan");
   const t = teks[jenis];
   const [params, setParams] = useSearchParams();
   const cari = params.get("cari") ?? "";
