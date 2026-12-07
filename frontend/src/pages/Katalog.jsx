@@ -4,6 +4,8 @@ import { apiRequest } from "../api/client";
 import Alert from "../components/Alert";
 import KartuBarang from "../components/KartuBarang";
 import useJudul from "../utils/useJudul";
+import Pengantar from "../components/Pengantar";
+import { getSession } from "../utils/auth";
 import { kategoriList } from "../utils/format";
 import "./Katalog.css";
 
@@ -75,6 +77,7 @@ function Katalog({ jenis = "temuan" }) {
 
   return (
     <section>
+      {!getSession() && <Pengantar />}
       <h1 className="judul">{t.judul}</h1>
       <p className="judul-sub">{meta ? t.sub(meta.total) : "Memuat..."}</p>
 

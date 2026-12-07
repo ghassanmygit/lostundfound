@@ -1,4 +1,10 @@
 require("dotenv").config();
+["JWT_SECRET", "DB_NAME"].forEach((nama) => {
+  if (!process.env[nama]) {
+    console.error(`${nama} belum diisi di file .env`);
+    process.exit(1);
+  }
+});
 const path = require("path");
 const express = require("express");
 const authRoutes = require("./routes/authRoutes");
@@ -9,7 +15,7 @@ const klaimRoutes = require("./routes/klaimRoutes");
 const errorHandler = require("./utils/errorHandler");
 
 const app = express();
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 3001;
 
 app.use(express.json());
 
@@ -23,6 +29,12 @@ app.use("/api/loker", lokerRoutes);
 app.use("/api/katalog", katalogRoutes);
 app.use("/api/klaim", klaimRoutes);
 app.use("/uploads", express.static(path.resolve("uploads")));
+
+app.use((req, res) => {
+  console.warn(`[404] ${req.method} ${req.originalUrl}`);
+  res.status(404).json({ success: false, message: "Endpoint tidak ditemukan" });
+});
+
 app.use(errorHandler);
 
 app.listen(port, () => {

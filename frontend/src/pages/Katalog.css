@@ -377,3 +377,70 @@
     color: var(--kuning);
   }
 }
+
+/* Pengantar untuk pengunjung yang belum masuk */
+.pengantar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding: 20px 24px;
+  border-radius: 24px;
+  color: var(--putih);
+  background: linear-gradient(120deg, var(--biru-tua), var(--biru));
+  box-shadow: 0 8px 24px rgb(22 55 110 / 0.2);
+}
+
+.pengantar-teks {
+  flex: 1 1 320px;
+}
+
+.pengantar h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.pengantar p {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.pengantar-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pengantar-aksi a {
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    filter 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.pengantar-utama {
+  color: var(--biru-tua);
+  background: var(--kuning);
+}
+
+.pengantar-sekunder {
+  color: var(--putih);
+  border-color: rgb(255 255 255 / 0.6) !important;
+}
+
+.pengantar-utama:hover {
+  filter: brightness(0.95);
+}
+
+.pengantar-sekunder:hover {
+  background: rgb(255 255 255 / 0.15);
+}
