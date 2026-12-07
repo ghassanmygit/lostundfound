@@ -21,22 +21,27 @@ https://github.com/ghassanmygit/lostundfound
 | `backend`  | Seluruh kode API di folder `backend/`                |
 | `frontend` | Antarmuka web React + Vite di folder `frontend/`     |
 
+Pull request ke `main`:
+
+- Backend: https://github.com/ghassanmygit/lostundfound/pull/1
+- Frontend: https://github.com/ghassanmygit/lostundfound/pull/2
+
 Riwayat commit tiap fitur dapat dilihat lewat awalan pesan commit (mis. `feat(FR-03): ...`).
 
 ## 2. Identifikasi FR yang Dikerjakan
 
-| FR    | Nama                      | Use Case                                             | Status                                                   |
-| ----- | ------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
-| FR-01 | Autentikasi               | UC-01 Registrasi Akun, UC-02 Login Sistem            | Selesai                                                  |
-| FR-02 | Manajemen Laporan         | UC-03 Lapor Barang Hilang, UC-04 Lapor Barang Temuan | Selesai                                                  |
-| FR-03 | Katalog dan Pencarian     | Katalog barang temuan                                | Selesai                                                  |
-| FR-04 | Pengajuan Klaim           | Civitas mengajukan klaim atas barang temuan          | Selesai                                                  |
-| FR-05 | Validasi Klaim            | Satpam menyetujui atau menolak klaim                 | Selesai                                                  |
-| FR-06 | Manajemen Loker           | UC-05                                                | Selesai (penempatan dan pengosongan loker saat serah)    |
-| FR-07 | Verifikasi Laporan Temuan | UC-05 Input dan Penempatan Loker                     | Selesai                                                  |
-| FR-09 | Konfirmasi Penjemputan    | Satpam menyerahkan barang kepada pemilik             | Selesai                                                  |
+| FR    | Nama                      | Use Case                                             | Status                                                     |
+| ----- | ------------------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
+| FR-01 | Autentikasi               | UC-01 Registrasi Akun, UC-02 Login Sistem            | Selesai                                                    |
+| FR-02 | Manajemen Laporan         | UC-03 Lapor Barang Hilang, UC-04 Lapor Barang Temuan | Selesai                                                    |
+| FR-03 | Katalog dan Pencarian     | Katalog barang temuan dan barang hilang (publik)     | Selesai                                                    |
+| FR-04 | Pengajuan Klaim           | Civitas mengajukan klaim atas barang temuan          | Selesai                                                    |
+| FR-05 | Validasi Klaim            | Satpam menyetujui atau menolak klaim                 | Selesai                                                    |
+| FR-06 | Manajemen Loker           | UC-05                                                | Selesai (penempatan dan pengosongan loker saat serah)      |
+| FR-07 | Verifikasi Laporan Temuan | UC-05 Input dan Penempatan Loker                     | Selesai                                                    |
 | FR-08 | Notifikasi                | Pemberitahuan ke pengguna                            | Selesai (WhatsApp saja, saat klaim disetujui atau ditolak) |
-| FR-10 | Berbagi Informasi         | Menyalin tautan halaman detail barang                | Selesai                                                  |
+| FR-09 | Konfirmasi Penjemputan    | Satpam menyerahkan barang kepada pemilik             | Selesai                                                    |
+| FR-10 | Berbagi Informasi         | Menyalin tautan halaman detail barang                | Selesai                                                    |
 
 ### FR-01 — Autentikasi (UC-01 Registrasi Akun dan UC-02 Login Sistem)
 
@@ -81,13 +86,15 @@ Pengguna yang sudah login dapat melaporkan barang temuan maupun barang hilang, d
 
 ### FR-03 — Katalog dan Pencarian
 
-Pengguna yang sudah login dapat melihat daftar barang temuan yang sudah diverifikasi Satpam, mencari berdasarkan kata kunci, menyaring berdasarkan kategori, dan membuka detail satu barang. Hanya laporan temuan berstatus "Tersedia" yang tampil, sehingga laporan yang masih menunggu verifikasi, ditolak, atau berjenis hilang tidak pernah muncul di katalog.
+Semua pengunjung, termasuk yang belum login, dapat melihat daftar barang temuan yang sudah diverifikasi Satpam, mencari berdasarkan kata kunci, menyaring berdasarkan kategori, dan membuka detail satu barang. Hanya laporan temuan berstatus "Tersedia" yang tampil, sehingga laporan yang masih menunggu verifikasi, ditolak, atau berjenis hilang tidak pernah muncul di katalog.
 
-| Endpoint                  | Akses  | Fungsi                                                                             |
-| ------------------------- | ------ | ---------------------------------------------------------------------------------- |
-| `GET /api/katalog`        | Login  | Daftar barang di katalog, terbaru lebih dulu, dengan pencarian, filter, dan paging |
-| `GET /api/katalog/:id`    | Login  | Detail satu barang di katalog                                                      |
-| `GET /uploads/<namaFile>` | Publik | Foto barang (nama file acak)                                                       |
+| Endpoint                      | Akses  | Fungsi                                                                             |
+| ----------------------------- | ------ | ---------------------------------------------------------------------------------- |
+| `GET /api/katalog`            | Publik | Daftar barang di katalog, terbaru lebih dulu, dengan pencarian, filter, dan paging |
+| `GET /api/katalog/:id`        | Publik | Detail satu barang di katalog                                                      |
+| `GET /api/katalog/hilang`     | Publik | Daftar barang hilang yang masih dicari (tanpa kontak dan identitas pelapor)        |
+| `GET /api/katalog/hilang/:id` | Publik | Detail satu barang hilang                                                          |
+| `GET /uploads/<namaFile>`     | Publik | Foto barang (nama file acak)                                                       |
 
 | Parameter `GET /api/katalog` | Keterangan                                                              |
 | ---------------------------- | ----------------------------------------------------------------------- |
@@ -96,14 +103,14 @@ Pengguna yang sudah login dapat melihat daftar barang temuan yang sudah diverifi
 | `halaman`                    | Nomor halaman, bilangan bulat positif (bawaan 1)                        |
 | `batas`                      | Jumlah barang per halaman, 1-50 (bawaan 10)                             |
 
-| Aspek  | Keterangan                                                                                                                                                 |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Proses | Cek login → validasi parameter → ambil barang berstatus "Tersedia" sesuai filter → hitung total → bentuk respons dengan `meta`                             |
-| Output | `200` + `data` dan `meta` (`halaman`, `batas`, `total`, `totalHalaman`); `400` parameter tidak valid; `401` tanpa login; `404` barang tidak ada di katalog |
+| Aspek  | Keterangan                                                                                                                                  |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proses | Validasi parameter → ambil barang berstatus "Tersedia" sesuai filter → hitung total → bentuk respons dengan `meta` (tanpa pengecekan login) |
+| Output | `200` + `data` dan `meta` (`halaman`, `batas`, `total`, `totalHalaman`); `400` parameter tidak valid; `404` barang tidak ada di katalog     |
 
 **Keputusan implementasi**
 
-- Respons katalog sengaja tidak memuat `idPengguna` pelapor, karena katalog bisa dilihat semua pengguna.
+- Katalog bersifat publik agar pengunjung bisa melihat barang tanpa berpindah ke halaman login (masukan dosen). Karena itu respons tidak pernah memuat `idPengguna` pelapor maupun nomor kontak. Mengajukan klaim dan melapor tetap wajib login.
 - Karakter khusus pencarian `%` dan `_` diperlakukan sebagai huruf biasa (bukan karakter pengganti LIKE), dan semua nilai dikirim sebagai parameter query, sehingga input seperti `' OR '1'='1` tidak dapat mengubah perintah SQL.
 - Parameter kosong (mis. `?kategori=`) dianggap tidak diisi, supaya antarmuka bisa mengirim filter "semua" tanpa menyebabkan error.
 
@@ -135,25 +142,25 @@ Sebelum laporan temuan dipublikasikan ke katalog, Satpam mencocokkan barang fisi
 
 Civitas yang merasa memiliki barang di katalog mengajukan klaim dengan menjelaskan ciri khusus dan mengunggah foto bukti kepemilikan.
 
-| Aspek    | Keterangan |
-| -------- | ---------- |
-| Endpoint | `POST /api/klaim` (multipart: `idLaporan`, `ciriKhusus`, `fotoBukti`, opsional `idLaporanHilang`), `GET /api/klaim/saya` |
-| Akses    | Peran `civitas` |
-| Validasi | `idLaporan` bilangan bulat positif; `ciriKhusus` wajib, maksimal 500 karakter; `fotoBukti` wajib (JPEG atau PNG, maksimal 5 MB) |
+| Aspek    | Keterangan                                                                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Endpoint | `POST /api/klaim` (multipart: `idLaporan`, `ciriKhusus`, `fotoBukti`, opsional `idLaporanHilang`), `GET /api/klaim/saya`                                                  |
+| Akses    | Peran `civitas`                                                                                                                                                           |
+| Validasi | `idLaporan` bilangan bulat positif; `ciriKhusus` wajib, maksimal 500 karakter; `fotoBukti` wajib (JPEG atau PNG, maksimal 5 MB)                                           |
 | Aturan   | Barang harus berstatus Tersedia (404 jika tidak ada di katalog); tidak boleh mengklaim laporan sendiri (403); klaim Pending yang sama tidak boleh diajukan dua kali (409) |
-| Output   | `201` + data klaim berstatus `Pending`; `400`, `401`, `403`, `404`, `409` untuk kondisi di atas |
+| Output   | `201` + data klaim berstatus `Pending`; `400`, `401`, `403`, `404`, `409` untuk kondisi di atas                                                                           |
 
 Keputusan: foto bukti diwajibkan agar Satpam punya pembanding saat memvalidasi, sehingga klaim asal-asalan dapat ditolak. Jika pengaju memiliki laporan hilang berstatus Dicari, antarmuka mewajibkan memilih laporan hilang yang sesuai (atau "tidak ada") supaya laporan hilang dan temuan tidak menumpuk.
 
 ### FR-05 — Validasi Klaim
 
-| Aspek    | Keterangan |
-| -------- | ---------- |
-| Endpoint | `GET /api/klaim/pending`, `POST /api/klaim/:id/setujui`, `POST /api/klaim/:id/tolak` (body: `alasan`) |
-| Akses    | Peran `satpam` |
-| Proses   | Transaksi dengan penguncian baris klaim dan laporan; hanya klaim berstatus Pending yang dapat diproses |
+| Aspek    | Keterangan                                                                                                                       |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Endpoint | `GET /api/klaim/pending`, `POST /api/klaim/:id/setujui`, `POST /api/klaim/:id/tolak` (body: `alasan`)                            |
+| Akses    | Peran `satpam`                                                                                                                   |
+| Proses   | Transaksi dengan penguncian baris klaim dan laporan; hanya klaim berstatus Pending yang dapat diproses                           |
 | Hasil    | Setujui: klaim `Disetujui`, laporan temuan `Diklaim`. Tolak: klaim `Ditolak` + `alasan_penolakan` (wajib, maksimal 255 karakter) |
-| Error    | `400` validasi, `403` peran, `404` klaim tidak ada, `409` klaim sudah diproses atau barang tidak lagi tersedia |
+| Error    | `400` validasi, `403` peran, `404` klaim tidak ada, `409` klaim sudah diproses atau barang tidak lagi tersedia                   |
 
 ### FR-08 — Notifikasi WhatsApp
 
@@ -161,22 +168,22 @@ Setelah Satpam menyetujui atau menolak klaim dan transaksi berhasil disimpan, pe
 
 Pengiriman lewat API Fonnte (`POST https://api.fonnte.com/send`) tidak ditunggu oleh respons HTTP. Jika nomor kosong, pengiriman dilewati. Jika Fonnte menolak atau waktu habis, kegagalan hanya dicatat di log server; keputusan klaim tetap berhasil dan bentuk respons API tidak berubah. Klaim lain yang otomatis tertolak saat satu klaim disetujui tidak diberi pesan.
 
-| Mode | `FONNTE_TOKEN` | Perilaku |
-| ---- | -------------- | -------- |
-| Sandbox | Kosong | API tidak dipanggil. Pesan dicetak di terminal: `[WA-SANDBOX] <nomor>: <pesan>` |
-| Kirim sungguhan | Terisi | Pesan dikirim ke nomor tersebut |
+| Mode            | `FONNTE_TOKEN` | Perilaku                                                                        |
+| --------------- | -------------- | ------------------------------------------------------------------------------- |
+| Sandbox         | Kosong         | API tidak dipanggil. Pesan dicetak di terminal: `[WA-SANDBOX] <nomor>: <pesan>` |
+| Kirim sungguhan | Terisi         | Pesan dikirim ke nomor tersebut                                                 |
 
 Uji dari folder `backend/`: `node scripts/tesWA.js <nomor> "<pesan>"`.
 
 ### FR-09 — Konfirmasi Penjemputan (dan pengosongan loker, FR-06)
 
-| Aspek    | Keterangan |
-| -------- | ---------- |
-| Endpoint | `GET /api/klaim/disetujui`, `GET /api/klaim/:id/kandidat-hilang`, `POST /api/klaim/:id/serahkan` (body opsional: `idLaporanHilang`) |
-| Akses    | Peran `satpam` |
-| Proses   | Dalam satu transaksi: klaim menjadi `Selesai`, laporan temuan menjadi `Selesai`, `penempatan_loker.tanggal_keluar` diisi, loker kembali `kosong`, dan laporan hilang yang tertaut ditutup (`Selesai`) |
+| Aspek    | Keterangan                                                                                                                                                                                                                                                       |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Endpoint | `GET /api/klaim/disetujui`, `GET /api/klaim/:id/kandidat-hilang`, `POST /api/klaim/:id/serahkan` (body opsional: `idLaporanHilang`)                                                                                                                              |
+| Akses    | Peran `satpam`                                                                                                                                                                                                                                                   |
+| Proses   | Dalam satu transaksi: klaim menjadi `Selesai`, laporan temuan menjadi `Selesai`, `penempatan_loker.tanggal_keluar` diisi, loker kembali `kosong`, dan laporan hilang yang tertaut ditutup (`Selesai`)                                                            |
 | Penautan | `idLaporanHilang` tidak dikirim: memakai tautan dari klaim; `null`: tidak ada laporan hilang; angka: laporan hilang pilihan Satpam. Laporan harus milik pengaju klaim, berjenis hilang, dan berstatus Dicari; jika tidak, `400` dan seluruh transaksi dibatalkan |
-| Error    | `409` jika klaim belum berstatus Disetujui |
+| Error    | `409` jika klaim belum berstatus Disetujui                                                                                                                                                                                                                       |
 
 ### FR-10 — Berbagi Informasi
 
@@ -186,11 +193,14 @@ Di halaman detail laporan temuan maupun hilang, tombol "Bagikan" menyalin URL un
 
 Ditambahkan agar sistem tidak menumpuk data dan mudah dipakai, tanpa mengubah alur FR di atas:
 
-- **Katalog barang hilang:** `GET /api/katalog/hilang` dan `/api/katalog/hilang/:id` (wajib login). Kontak dan identitas pelapor disembunyikan dari katalog publik.
+- **Katalog barang hilang:** `GET /api/katalog/hilang` dan `/api/katalog/hilang/:id` (publik). Kontak dan identitas pelapor tidak pernah dikirim.
 - **"Sudah ketemu":** `POST /api/laporan/:id/ditemukan` oleh pemilik laporan hilang yang menemukan barangnya sendiri (Dicari menjadi Selesai). Laporan milik orang lain dijawab `404`, status selain Dicari `409`.
 - **Penautan klaim ke laporan hilang:** kolom `klaim.id_laporan_hilang` dan pemilih laporan hilang saat Satpam menyerahkan barang.
 - **Kirim ulang verifikasi:** `POST /api/auth/kirim-ulang-verifikasi`.
 - **Halaman `/petugas`:** pintu masuk login khusus Satpam di frontend, terpisah dari login civitas.
+- **Katalog publik dan tombol Masuk:** halaman awal adalah katalog. Pengunjung yang belum login melihat tombol "Masuk" di navbar dan strip pengantar dengan tautan "Lapor Barang" dan "Daftar Akun"; menu Lapor, Laporan Saya, dan Klaim Saya baru muncul setelah login. Halaman yang butuh login mengarahkan ke login lalu kembali ke halaman semula.
+- **Ketahanan antarmuka:** foto yang file-nya tidak ada menampilkan "Foto tidak tersedia" (komponen `FotoBarang`), kartu login di layar kecil langsung terbuka, dan judul tab browser berbeda per halaman.
+- **Ketahanan server:** server berhenti dengan pesan jelas bila `JWT_SECRET` atau `DB_NAME` di `.env` kosong, dan endpoint yang tidak ada dijawab JSON `404` ("Endpoint tidak ditemukan"; "File tidak ditemukan" untuk `/uploads`).
 
 ### Keputusan Desain dan Penyesuaian
 
@@ -198,10 +208,10 @@ Ditambahkan agar sistem tidak menumpuk data dan mudah dipakai, tanpa mengubah al
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Kolom `pengguna`                      | `id_pengguna`, `nama`, `email`, `role`, `no_wa`, ditambah `password_hash`, `status_akun`, `token_verifikasi`                                                                                                | Dibutuhkan registrasi dan login untuk kata sandi, status `pending`/`aktif`, dan tautan verifikasi        |
 | Kolom `laporan`                       | Satu tabel untuk laporan temuan dan hilang: `jenis_laporan`, `lokasi_penitipan`, `lokasi_terakhir`, `kontak`, `tanggal`, `foto_barang`, `alasan_penolakan`. `lokasi_penitipan` dan `foto_barang` boleh NULL | Laporan hilang tidak punya foto dan pos penitipan, laporan temuan tidak punya lokasi terakhir dan kontak |
-| Status laporan                        | "Menunggu Verifikasi" → "Tersedia" atau "Ditolak" → "Diklaim" → "Selesai" (temuan); "Dicari" → "Selesai" (hilang). Klaim: Pending → Disetujui atau Ditolak → Selesai                                                                                                                               | Menandai tahap tiap laporan                                                                              |
+| Status laporan                        | "Menunggu Verifikasi" → "Tersedia" atau "Ditolak" → "Diklaim" → "Selesai" (temuan); "Dicari" → "Selesai" (hilang). Klaim: Pending → Disetujui atau Ditolak → Selesai                                        | Menandai tahap tiap laporan                                                                              |
 | Tabel `loker` dan `penempatan_loker`  | Loker mencatat nomor dan status (`kosong`/`terisi`); penempatan menghubungkan laporan, loker, dan satpam beserta tanggal masuk dan keluar                                                                   | Satu loker dipakai berkali-kali, sehingga perlu catatan riwayat. `tanggal_keluar` belum dipakai          |
 | Pengiriman email verifikasi           | Tautan dicetak di terminal server                                                                                                                                                                           | Belum ada layanan email. Alur sama, tinggal diganti dengan `nodemailer`                                  |
-| Notifikasi WhatsApp (FR-08)           | Dikirim setelah commit setujui atau tolak klaim. Token kosong: cetak `[WA-SANDBOX]` di terminal                                                                                                             | Kegagalan kirim tidak boleh membatalkan keputusan Satpam                                                  |
+| Notifikasi WhatsApp (FR-08)           | Dikirim setelah commit setujui atau tolak klaim. Token kosong: cetak `[WA-SANDBOX]` di terminal                                                                                                             | Kegagalan kirim tidak boleh membatalkan keputusan Satpam                                                 |
 | Pengalihan sesuai peran setelah login | API mengembalikan token dan `role`                                                                                                                                                                          | Pengalihan halaman dilakukan frontend                                                                    |
 | Sesi                                  | Token JWT                                                                                                                                                                                                   | Lebih sederhana untuk frontend terpisah                                                                  |
 
@@ -311,13 +321,13 @@ Semua file berada di folder `backend/`.
 
 Komponen FR-04, FR-05, FR-08, dan FR-09:
 
-| Lapisan    | File |
-| ---------- | ---- |
-| Route      | `routes/klaimRoutes.js` |
-| Controller | `controllers/klaimController.js`, `controllers/validasiKlaimController.js`, `controllers/penjemputanController.js` |
+| Lapisan    | File                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Route      | `routes/klaimRoutes.js`                                                                                                   |
+| Controller | `controllers/klaimController.js`, `controllers/validasiKlaimController.js`, `controllers/penjemputanController.js`        |
 | Service    | `services/klaimService.js`, `services/validasiKlaimService.js`, `services/penjemputanService.js`, `services/waService.js` |
-| Model      | `models/klaimModel.js` |
-| Utils      | `utils/klaimValidators.js`, `utils/waMessages.js` |
+| Model      | `models/klaimModel.js`                                                                                                    |
+| Utils      | `utils/klaimValidators.js`, `utils/waMessages.js`                                                                         |
 
 Prinsip yang diterapkan: penamaan camelCase, pemisahan tanggung jawab per lapisan (SRP), konstanta alih-alih angka langsung (DRY), validasi input sebelum menyentuh database, query berparameter untuk mencegah SQL injection, kata sandi di-hash, transaksi untuk perubahan yang saling terkait, dan error handling terpusat.
 
@@ -334,17 +344,17 @@ Jalankan perintah dari dalam folder `backend/` karena `.env` dan folder `uploads
 
 Isi `.env`:
 
-| Variabel                                       | Keterangan                                                               |
-| ---------------------------------------------- | ------------------------------------------------------------------------ |
-| `PORT`                                         | Port server (mis. 3001)                                                  |
-| `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Koneksi MySQL                                                            |
-| `JWT_SECRET`                                   | Kunci rahasia penandatangan token (teks acak yang panjang)               |
-| `JWT_EXPIRES_IN`                               | Masa berlaku token (mis. `1d`)                                           |
-| `ALLOWED_EMAIL_DOMAINS`                        | Domain email kampus, dipisah koma (mis. `mhs.uinjkt.ac.id,uinjkt.ac.id`) |
-| `APP_BASE_URL`                                 | Alamat dasar untuk tautan verifikasi                                     |
+| Variabel                                       | Keterangan                                                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `PORT`                                         | Port server (mis. 3001)                                                                          |
+| `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Koneksi MySQL                                                                                    |
+| `JWT_SECRET`                                   | Kunci rahasia penandatangan token (teks acak yang panjang)                                       |
+| `JWT_EXPIRES_IN`                               | Masa berlaku token (mis. `1d`)                                                                   |
+| `ALLOWED_EMAIL_DOMAINS`                        | Domain email kampus, dipisah koma (mis. `mhs.uinjkt.ac.id,uinjkt.ac.id`)                         |
+| `APP_BASE_URL`                                 | Alamat dasar untuk tautan verifikasi                                                             |
 | `FONNTE_TOKEN`                                 | Token Fonnte untuk WhatsApp. Kosong = mode sandbox: pesan dicetak di konsol, API tidak dipanggil |
 
-File `.env` tidak ikut di-commit. Tautan verifikasi muncul di terminal server dengan awalan `[VERIFIKASI]`.
+File `.env` tidak ikut di-commit. Server berhenti saat start (exit 1) bila `JWT_SECRET` atau `DB_NAME` kosong. Tautan verifikasi muncul di terminal server dengan awalan `[VERIFIKASI]`.
 
 ### Menjalankan Frontend
 
@@ -521,13 +531,19 @@ const createLaporanTemuan = async (idPengguna, data, file) => { ...
 ```jsx
 // BEFORE
 useEffect(() => {
-  const handleKetemu = async (id) => { /* ... */ };
+  const handleKetemu = async (id) => {
+    /* ... */
+  };
   muatLaporan();
 }, []);
 
 // AFTER
-const handleKetemu = async (id) => { /* ... */ };
-useEffect(() => { muatLaporan(); }, []);
+const handleKetemu = async (id) => {
+  /* ... */
+};
+useEffect(() => {
+  muatLaporan();
+}, []);
 ```
 
 ### Temuan 7 — Fungsi service tidak mengembalikan nilai (`katalogService.js`)
@@ -567,21 +583,21 @@ Pengujian manual dengan cURL. Lingkungan awal: Windows, Node.js, MySQL 8.0 lokal
 
 ### 4.1 FR-01 Autentikasi (6 November 2026)
 
-| ID     | FR    | Jenis                | Langkah                                                 | Hasil yang diharapkan                                        | Hasil aktual                                                                                            | Status  |
-| ------ | ----- | -------------------- | ------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------- |
-| TC-L01 | FR-01 | Normal               | Registrasi dengan nama, email kampus, kata sandi valid  | 201, `statusAkun` = `pending`                                | 201, "Registrasi berhasil. Silakan verifikasi email Anda", `role` = `civitas`, `statusAkun` = `pending` | Sesuai  |
-| TC-L02 | FR-01 | Normal               | Buka tautan verifikasi dari terminal server             | 200, akun aktif                                              | Akun aktif (terbukti login berhasil sesudahnya)                                                         | Sesuai  |
-| TC-L03 | FR-01 | Normal               | Login dengan akun yang sudah aktif                      | 200 + token                                                  | 200, token diterima                                                                                     | Sesuai  |
-| TC-L04 | FR-01 | Normal               | `GET /api/auth/saya` dengan token                       | 200, berisi `idPengguna` dan `role`                          | 200, `{"idPengguna":2,"role":"civitas"}`                                                                | Sesuai  |
-| TC-L05 | FR-01 | Invalid              | `GET /api/auth/saya` tanpa token                        | 401, "Anda harus login terlebih dahulu"                      | 401, "Anda harus login terlebih dahulu"                                                                 | Sesuai  |
-| TC-L06 | FR-01 | Invalid              | Registrasi dengan email `x@gmail.com`                   | 400, "Gunakan email resmi kampus yang valid"                 | 400, "Gunakan email resmi kampus yang valid" †                                                                                                 | 400, "Gunakan email resmi kampus yang valid" † |
-| TC-L07 | FR-01 | Invalid              | Registrasi dengan email yang sudah terdaftar            | 409, "Akun dengan email ini sudah ada. Silakan login"        | 409, "Akun dengan email ini sudah ada. Silakan login" †                                                                                                 | 409, "Akun dengan email ini sudah ada. Silakan login" † |
-| TC-L08 | FR-01 | Invalid              | Registrasi dengan kata sandi `123` dan nama kosong      | 400, "Nama wajib diisi" dan "Kata sandi harus 8-72 karakter" | 400, "Nama wajib diisi" dan "Kata sandi harus 8-72 karakter" †                                                                                                 | 400, "Nama wajib diisi" dan "Kata sandi harus 8-72 karakter" † |
-| TC-L09 | FR-01 | Invalid              | Login sebelum membuka tautan verifikasi                 | 403, "Akun belum aktif..."                                   | 403, "Akun belum aktif. Verifikasi email Anda terlebih dahulu" †                                                                                                 | 403, "Akun belum aktif. Verifikasi email Anda terlebih dahulu" † |
-| TC-L10 | FR-01 | Invalid              | Login dengan kata sandi salah                           | 401, "Kredensial tidak valid"                                | 401, "Kredensial tidak valid" †                                                                                                 | 401, "Kredensial tidak valid" † |
-| TC-L11 | FR-01 | Invalid              | Verifikasi dengan `token=abc`                           | 400, "Tautan verifikasi tidak valid atau sudah dipakai"      | 400, "Tautan verifikasi tidak valid atau sudah dipakai" †                                                                                                 | 400, "Tautan verifikasi tidak valid atau sudah dipakai" † |
-| TC-L12 | FR-01 | Edge (SQL injection) | Registrasi dengan email `a' OR '1'='1@mhs.uinjkt.ac.id` | 400, "Format email tidak valid"                              | 400, "Format email tidak valid"; tabel `pengguna` tidak berubah †                                                                                                 | 400, "Format email tidak valid"; tabel `pengguna` tidak berubah † |
-| TC-L13 | FR-01 | Edge                 | `GET /api/auth/saya` dengan token palsu `abc.def.ghi`   | 401, "Sesi tidak valid atau sudah berakhir..."               | 401, "Sesi tidak valid atau sudah berakhir. Silakan login ulang" †                                                                                                 | 401, "Sesi tidak valid atau sudah berakhir. Silakan login ulang" † |
+| ID     | FR    | Jenis                | Langkah                                                 | Hasil yang diharapkan                                        | Hasil aktual                                                                                            | Status                                                             |
+| ------ | ----- | -------------------- | ------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| TC-L01 | FR-01 | Normal               | Registrasi dengan nama, email kampus, kata sandi valid  | 201, `statusAkun` = `pending`                                | 201, "Registrasi berhasil. Silakan verifikasi email Anda", `role` = `civitas`, `statusAkun` = `pending` | Sesuai                                                             |
+| TC-L02 | FR-01 | Normal               | Buka tautan verifikasi dari terminal server             | 200, akun aktif                                              | Akun aktif (terbukti login berhasil sesudahnya)                                                         | Sesuai                                                             |
+| TC-L03 | FR-01 | Normal               | Login dengan akun yang sudah aktif                      | 200 + token                                                  | 200, token diterima                                                                                     | Sesuai                                                             |
+| TC-L04 | FR-01 | Normal               | `GET /api/auth/saya` dengan token                       | 200, berisi `idPengguna` dan `role`                          | 200, `{"idPengguna":2,"role":"civitas"}`                                                                | Sesuai                                                             |
+| TC-L05 | FR-01 | Invalid              | `GET /api/auth/saya` tanpa token                        | 401, "Anda harus login terlebih dahulu"                      | 401, "Anda harus login terlebih dahulu"                                                                 | Sesuai                                                             |
+| TC-L06 | FR-01 | Invalid              | Registrasi dengan email `x@gmail.com`                   | 400, "Gunakan email resmi kampus yang valid"                 | 400, "Gunakan email resmi kampus yang valid" †                                                          | 400, "Gunakan email resmi kampus yang valid" †                     |
+| TC-L07 | FR-01 | Invalid              | Registrasi dengan email yang sudah terdaftar            | 409, "Akun dengan email ini sudah ada. Silakan login"        | 409, "Akun dengan email ini sudah ada. Silakan login" †                                                 | 409, "Akun dengan email ini sudah ada. Silakan login" †            |
+| TC-L08 | FR-01 | Invalid              | Registrasi dengan kata sandi `123` dan nama kosong      | 400, "Nama wajib diisi" dan "Kata sandi harus 8-72 karakter" | 400, "Nama wajib diisi" dan "Kata sandi harus 8-72 karakter" †                                          | 400, "Nama wajib diisi" dan "Kata sandi harus 8-72 karakter" †     |
+| TC-L09 | FR-01 | Invalid              | Login sebelum membuka tautan verifikasi                 | 403, "Akun belum aktif..."                                   | 403, "Akun belum aktif. Verifikasi email Anda terlebih dahulu" †                                        | 403, "Akun belum aktif. Verifikasi email Anda terlebih dahulu" †   |
+| TC-L10 | FR-01 | Invalid              | Login dengan kata sandi salah                           | 401, "Kredensial tidak valid"                                | 401, "Kredensial tidak valid" †                                                                         | 401, "Kredensial tidak valid" †                                    |
+| TC-L11 | FR-01 | Invalid              | Verifikasi dengan `token=abc`                           | 400, "Tautan verifikasi tidak valid atau sudah dipakai"      | 400, "Tautan verifikasi tidak valid atau sudah dipakai" †                                               | 400, "Tautan verifikasi tidak valid atau sudah dipakai" †          |
+| TC-L12 | FR-01 | Edge (SQL injection) | Registrasi dengan email `a' OR '1'='1@mhs.uinjkt.ac.id` | 400, "Format email tidak valid"                              | 400, "Format email tidak valid"; tabel `pengguna` tidak berubah †                                       | 400, "Format email tidak valid"; tabel `pengguna` tidak berubah †  |
+| TC-L13 | FR-01 | Edge                 | `GET /api/auth/saya` dengan token palsu `abc.def.ghi`   | 401, "Sesi tidak valid atau sudah berakhir..."               | 401, "Sesi tidak valid atau sudah berakhir. Silakan login ulang" †                                      | 401, "Sesi tidak valid atau sudah berakhir. Silakan login ulang" † |
 
 ### 4.2 FR-02 Lapor Barang Temuan (3 November 2026, sebelum login ditambahkan)
 
@@ -604,99 +620,99 @@ Pengujian pada tabel ini dijalankan saat `idPengguna` masih dikirim lewat form. 
 
 ### 4.3 FR-02 setelah login ditambahkan (6 November 2026)
 
-| ID    | FR    | Jenis           | Langkah                                                              | Hasil yang diharapkan                                         | Hasil aktual | Status  |
-| ----- | ----- | --------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- | ------------ | ------- |
-| TC-12 | FR-02 | Invalid         | Kirim laporan tanpa header `Authorization`                           | 401, "Anda harus login terlebih dahulu"                       | 401, "Anda harus login terlebih dahulu" †      | 401, "Anda harus login terlebih dahulu" † |
-| TC-13 | FR-02 | Edge (keamanan) | Kirim laporan dengan token akun A dan `idPengguna` akun lain di form | 201, tersimpan atas nama akun A, field `idPengguna` diabaikan | 201, `idPengguna` pada data = 14 (pemilik token); nilai 15 dari form diabaikan †      | 201, `idPengguna` pada data = 14 (pemilik token); nilai 15 dari form diabaikan † |
-| TC-14 | FR-02 | Normal          | Kirim laporan dengan token dan tanpa `idPengguna` di form            | 201, `id_pelapor` sama dengan id akun yang login              | 201, `idPengguna` terisi dari token †      | 201, `idPengguna` terisi dari token † |
+| ID    | FR    | Jenis           | Langkah                                                              | Hasil yang diharapkan                                         | Hasil aktual                                                                     | Status                                                                           |
+| ----- | ----- | --------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| TC-12 | FR-02 | Invalid         | Kirim laporan tanpa header `Authorization`                           | 401, "Anda harus login terlebih dahulu"                       | 401, "Anda harus login terlebih dahulu" †                                        | 401, "Anda harus login terlebih dahulu" †                                        |
+| TC-13 | FR-02 | Edge (keamanan) | Kirim laporan dengan token akun A dan `idPengguna` akun lain di form | 201, tersimpan atas nama akun A, field `idPengguna` diabaikan | 201, `idPengguna` pada data = 14 (pemilik token); nilai 15 dari form diabaikan † | 201, `idPengguna` pada data = 14 (pemilik token); nilai 15 dari form diabaikan † |
+| TC-14 | FR-02 | Normal          | Kirim laporan dengan token dan tanpa `idPengguna` di form            | 201, `id_pelapor` sama dengan id akun yang login              | 201, `idPengguna` terisi dari token †                                            | 201, `idPengguna` terisi dari token †                                            |
 
 ### 4.4 FR-02 Laporan Barang Hilang dan Daftar Laporan Saya
 
-| ID     | FR    | Jenis                | Langkah                                                                                | Hasil yang diharapkan                                                      | Hasil aktual | Status  |
-| ------ | ----- | -------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------ | ------- |
-| TC-H01 | FR-02 | Normal               | `POST /api/laporan/hilang` dengan token civitas dan data valid                         | 201, status "Dicari"                                                       | 201, "Laporan barang hilang berhasil dibuat" †      | 201, "Laporan barang hilang berhasil dibuat" † |
-| TC-H02 | FR-02 | Invalid              | `POST /api/laporan/hilang` tanpa token                                                 | 401, "Anda harus login terlebih dahulu"                                    | 401, "Anda harus login terlebih dahulu" †      | 401, "Anda harus login terlebih dahulu" † |
-| TC-H03 | FR-02 | Invalid              | Body kosong `{}`                                                                       | 400, empat pesan: nama barang, kategori, lokasi terakhir, dan kontak wajib | 400, daftar error nama, kategori, lokasi terakhir, dan kontak †      | 400, daftar error nama, kategori, lokasi terakhir, dan kontak † |
-| TC-H04 | FR-02 | Invalid              | `kontak` berisi huruf                                                                  | 400, "Nomor kontak wajib diisi (8-15 digit, boleh diawali +)"              | 400, "Nomor kontak wajib diisi (8-15 digit, boleh diawali +)" †      | 400, "Nomor kontak wajib diisi (8-15 digit, boleh diawali +)" † |
-| TC-H05 | FR-02 | Invalid              | Token satpam untuk lapor hilang                                                        | 403, "Anda tidak punya akses ke fitur ini"                                 | 403, "Anda tidak punya akses ke fitur ini" †      | 403, "Anda tidak punya akses ke fitur ini" † |
-| TC-H06 | FR-02 | Edge (batas)         | `lokasiTerakhir` 151 karakter                                                          | 400, "Lokasi terakhir maksimal 150 karakter"                               | 400, "Lokasi terakhir maksimal 150 karakter" †      | 400, "Lokasi terakhir maksimal 150 karakter" † |
-| TC-H07 | FR-02 | Edge (SQL injection) | `namaBarang='; DROP TABLE laporan; --` pada laporan hilang                             | 201, tersimpan sebagai teks biasa, tabel tetap ada                         | 201, teks disimpan apa adanya sebagai data; tabel `laporan` tetap ada †      | 201, teks disimpan apa adanya sebagai data; tabel `laporan` tetap ada † |
-| TC-S01 | FR-02 | Normal               | `GET /api/laporan/saya` dengan token akun A, setelah A dan B sama-sama membuat laporan | 200, hanya laporan milik A                                                 | 200, daftar hanya berisi laporan milik akun yang login (`idPengguna` 14) †      | 200, daftar hanya berisi laporan milik akun yang login (`idPengguna` 14) † |
-| TC-S02 | FR-02 | Invalid              | `GET /api/laporan/saya` tanpa token                                                    | 401                                                                        | 401, "Anda harus login terlebih dahulu" †      | 401, "Anda harus login terlebih dahulu" † |
+| ID     | FR    | Jenis                | Langkah                                                                                | Hasil yang diharapkan                                                      | Hasil aktual                                                               | Status                                                                     |
+| ------ | ----- | -------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| TC-H01 | FR-02 | Normal               | `POST /api/laporan/hilang` dengan token civitas dan data valid                         | 201, status "Dicari"                                                       | 201, "Laporan barang hilang berhasil dibuat" †                             | 201, "Laporan barang hilang berhasil dibuat" †                             |
+| TC-H02 | FR-02 | Invalid              | `POST /api/laporan/hilang` tanpa token                                                 | 401, "Anda harus login terlebih dahulu"                                    | 401, "Anda harus login terlebih dahulu" †                                  | 401, "Anda harus login terlebih dahulu" †                                  |
+| TC-H03 | FR-02 | Invalid              | Body kosong `{}`                                                                       | 400, empat pesan: nama barang, kategori, lokasi terakhir, dan kontak wajib | 400, daftar error nama, kategori, lokasi terakhir, dan kontak †            | 400, daftar error nama, kategori, lokasi terakhir, dan kontak †            |
+| TC-H04 | FR-02 | Invalid              | `kontak` berisi huruf                                                                  | 400, "Nomor kontak wajib diisi (8-15 digit, boleh diawali +)"              | 400, "Nomor kontak wajib diisi (8-15 digit, boleh diawali +)" †            | 400, "Nomor kontak wajib diisi (8-15 digit, boleh diawali +)" †            |
+| TC-H05 | FR-02 | Invalid              | Token satpam untuk lapor hilang                                                        | 403, "Anda tidak punya akses ke fitur ini"                                 | 403, "Anda tidak punya akses ke fitur ini" †                               | 403, "Anda tidak punya akses ke fitur ini" †                               |
+| TC-H06 | FR-02 | Edge (batas)         | `lokasiTerakhir` 151 karakter                                                          | 400, "Lokasi terakhir maksimal 150 karakter"                               | 400, "Lokasi terakhir maksimal 150 karakter" †                             | 400, "Lokasi terakhir maksimal 150 karakter" †                             |
+| TC-H07 | FR-02 | Edge (SQL injection) | `namaBarang='; DROP TABLE laporan; --` pada laporan hilang                             | 201, tersimpan sebagai teks biasa, tabel tetap ada                         | 201, teks disimpan apa adanya sebagai data; tabel `laporan` tetap ada †    | 201, teks disimpan apa adanya sebagai data; tabel `laporan` tetap ada †    |
+| TC-S01 | FR-02 | Normal               | `GET /api/laporan/saya` dengan token akun A, setelah A dan B sama-sama membuat laporan | 200, hanya laporan milik A                                                 | 200, daftar hanya berisi laporan milik akun yang login (`idPengguna` 14) † | 200, daftar hanya berisi laporan milik akun yang login (`idPengguna` 14) † |
+| TC-S02 | FR-02 | Invalid              | `GET /api/laporan/saya` tanpa token                                                    | 401                                                                        | 401, "Anda harus login terlebih dahulu" †                                  | 401, "Anda harus login terlebih dahulu" †                                  |
 
 ### 4.5 FR-07 Verifikasi Laporan Temuan (9 November 2026)
 
 Data uji: laporan temuan id 1 sampai 6 dari pengujian FR-02, loker L-01 sampai L-03, dan akun satpam (id 3).
 
-| ID     | FR    | Jenis                | Langkah                                                                          | Hasil yang diharapkan                                         | Hasil aktual                                                                  | Status  |
-| ------ | ----- | -------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------- |
-| TC-V01 | FR-07 | Normal               | `GET /api/laporan/menunggu` dengan token satpam                                  | 200, daftar laporan temuan berstatus "Menunggu Verifikasi"    | 200, 6 laporan, semuanya "Menunggu Verifikasi"                                | Sesuai  |
-| TC-V02 | FR-07 | Normal               | Verifikasi laporan 1 ke loker 1                                                  | 200, status "Tersedia"                                        | 200, "Laporan terverifikasi dan barang tersimpan di loker", status "Tersedia" | Sesuai  |
-| TC-V03 | FR-07 | Normal               | Tolak laporan 3 dengan alasan "Barang tidak sesuai laporan"                      | 200, status "Ditolak", alasan tersimpan                       | 200, "Laporan ditolak", status "Ditolak", `alasanPenolakan` terisi            | Sesuai  |
-| TC-V04 | FR-07 | Normal               | `GET /api/loker/kosong` setelah loker 1 terisi                                   | Hanya L-02 dan L-03                                           | 200, hanya L-02 dan L-03                                                      | Sesuai  |
-| TC-V05 | FR-07 | Invalid              | Verifikasi ulang laporan 1                                                       | 409, laporan sudah diproses                                   | 409, "Laporan sudah diproses (status: Tersedia)"                              | Sesuai  |
-| TC-V06 | FR-07 | Invalid              | Verifikasi laporan 2 ke loker 1 (sudah terisi)                                   | 409, loker sudah terisi                                       | 409, "Loker sudah terisi. Pilih loker lain"                                   | Sesuai  |
-| TC-V07 | FR-07 | Invalid              | ID laporan `abc`                                                                 | 400, "ID laporan tidak valid"                                 | 400, "Validasi gagal", errors: "ID laporan tidak valid"                       | Sesuai  |
-| TC-V08 | FR-07 | Invalid              | Verifikasi tanpa `idLoker`                                                       | 400, "ID loker wajib diisi dan berupa bilangan bulat positif" | 400, errors: "ID loker wajib diisi dan berupa bilangan bulat positif"         | Sesuai  |
-| TC-V09 | FR-07 | Invalid              | `idLoker` 999 (tidak ada)                                                        | 404, "Loker tidak ditemukan"                                  | 404, "Loker tidak ditemukan"                                                  | Sesuai  |
-| TC-V10 | FR-07 | Invalid              | Laporan 9999 (tidak ada)                                                         | 404, "Laporan tidak ditemukan"                                | 404, "Laporan tidak ditemukan"                                                | Sesuai  |
-| TC-V11 | FR-07 | Invalid              | Tolak tanpa alasan                                                               | 400, "Alasan penolakan wajib diisi"                           | 400, errors: "Alasan penolakan wajib diisi"                                   | Sesuai  |
-| TC-V12 | FR-07 | Invalid              | Tolak laporan 3 yang sudah ditolak                                               | 409, laporan sudah diproses                                   | 409, "Laporan sudah diproses (status: Ditolak)"                               | Sesuai  |
-| TC-V13 | FR-07 | Invalid              | `GET /api/laporan/menunggu` tanpa token                                          | 401, "Anda harus login terlebih dahulu"                       | 401, "Anda harus login terlebih dahulu"                                       | Sesuai  |
-| TC-V14 | FR-07 | Invalid              | `GET /api/laporan/menunggu` dengan token civitas                                 | 403, "Anda tidak punya akses ke fitur ini"                    | 403, "Anda tidak punya akses ke fitur ini" †                                                                       | 403, "Anda tidak punya akses ke fitur ini" † |
-| TC-V15 | FR-07 | Edge (batas)         | Alasan penolakan 256 karakter                                                    | 400, "Alasan penolakan maksimal 255 karakter"                 | 400, "Alasan penolakan maksimal 255 karakter" †                                                                       | 400, "Alasan penolakan maksimal 255 karakter" † |
-| TC-V16 | FR-07 | Edge (SQL injection) | Alasan penolakan `'; DROP TABLE laporan; --`                                     | 200, alasan tersimpan sebagai teks biasa, tabel tetap ada     | 200, "Laporan ditolak"; teks disimpan sebagai data, tabel `laporan` tetap ada †                                                                       | 200, "Laporan ditolak"; teks disimpan sebagai data, tabel `laporan` tetap ada † |
+| ID     | FR    | Jenis                | Langkah                                                     | Hasil yang diharapkan                                         | Hasil aktual                                                                    | Status                                                                          |
+| ------ | ----- | -------------------- | ----------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| TC-V01 | FR-07 | Normal               | `GET /api/laporan/menunggu` dengan token satpam             | 200, daftar laporan temuan berstatus "Menunggu Verifikasi"    | 200, 6 laporan, semuanya "Menunggu Verifikasi"                                  | Sesuai                                                                          |
+| TC-V02 | FR-07 | Normal               | Verifikasi laporan 1 ke loker 1                             | 200, status "Tersedia"                                        | 200, "Laporan terverifikasi dan barang tersimpan di loker", status "Tersedia"   | Sesuai                                                                          |
+| TC-V03 | FR-07 | Normal               | Tolak laporan 3 dengan alasan "Barang tidak sesuai laporan" | 200, status "Ditolak", alasan tersimpan                       | 200, "Laporan ditolak", status "Ditolak", `alasanPenolakan` terisi              | Sesuai                                                                          |
+| TC-V04 | FR-07 | Normal               | `GET /api/loker/kosong` setelah loker 1 terisi              | Hanya L-02 dan L-03                                           | 200, hanya L-02 dan L-03                                                        | Sesuai                                                                          |
+| TC-V05 | FR-07 | Invalid              | Verifikasi ulang laporan 1                                  | 409, laporan sudah diproses                                   | 409, "Laporan sudah diproses (status: Tersedia)"                                | Sesuai                                                                          |
+| TC-V06 | FR-07 | Invalid              | Verifikasi laporan 2 ke loker 1 (sudah terisi)              | 409, loker sudah terisi                                       | 409, "Loker sudah terisi. Pilih loker lain"                                     | Sesuai                                                                          |
+| TC-V07 | FR-07 | Invalid              | ID laporan `abc`                                            | 400, "ID laporan tidak valid"                                 | 400, "Validasi gagal", errors: "ID laporan tidak valid"                         | Sesuai                                                                          |
+| TC-V08 | FR-07 | Invalid              | Verifikasi tanpa `idLoker`                                  | 400, "ID loker wajib diisi dan berupa bilangan bulat positif" | 400, errors: "ID loker wajib diisi dan berupa bilangan bulat positif"           | Sesuai                                                                          |
+| TC-V09 | FR-07 | Invalid              | `idLoker` 999 (tidak ada)                                   | 404, "Loker tidak ditemukan"                                  | 404, "Loker tidak ditemukan"                                                    | Sesuai                                                                          |
+| TC-V10 | FR-07 | Invalid              | Laporan 9999 (tidak ada)                                    | 404, "Laporan tidak ditemukan"                                | 404, "Laporan tidak ditemukan"                                                  | Sesuai                                                                          |
+| TC-V11 | FR-07 | Invalid              | Tolak tanpa alasan                                          | 400, "Alasan penolakan wajib diisi"                           | 400, errors: "Alasan penolakan wajib diisi"                                     | Sesuai                                                                          |
+| TC-V12 | FR-07 | Invalid              | Tolak laporan 3 yang sudah ditolak                          | 409, laporan sudah diproses                                   | 409, "Laporan sudah diproses (status: Ditolak)"                                 | Sesuai                                                                          |
+| TC-V13 | FR-07 | Invalid              | `GET /api/laporan/menunggu` tanpa token                     | 401, "Anda harus login terlebih dahulu"                       | 401, "Anda harus login terlebih dahulu"                                         | Sesuai                                                                          |
+| TC-V14 | FR-07 | Invalid              | `GET /api/laporan/menunggu` dengan token civitas            | 403, "Anda tidak punya akses ke fitur ini"                    | 403, "Anda tidak punya akses ke fitur ini" †                                    | 403, "Anda tidak punya akses ke fitur ini" †                                    |
+| TC-V15 | FR-07 | Edge (batas)         | Alasan penolakan 256 karakter                               | 400, "Alasan penolakan maksimal 255 karakter"                 | 400, "Alasan penolakan maksimal 255 karakter" †                                 | 400, "Alasan penolakan maksimal 255 karakter" †                                 |
+| TC-V16 | FR-07 | Edge (SQL injection) | Alasan penolakan `'; DROP TABLE laporan; --`                | 200, alasan tersimpan sebagai teks biasa, tabel tetap ada     | 200, "Laporan ditolak"; teks disimpan sebagai data, tabel `laporan` tetap ada † | 200, "Laporan ditolak"; teks disimpan sebagai data, tabel `laporan` tetap ada † |
 
-### 4.6 FR-03 Katalog dan Pencarian (9 November 2026)
+### 4.6 FR-03 Katalog dan Pencarian (9 November 2026; TC-K06 diperbarui 7 Desember 2026)
 
-Data uji: laporan temuan id 1 berstatus "Tersedia"; laporan lain masih menunggu verifikasi atau ditolak.
+Data uji: laporan temuan id 1 berstatus "Tersedia"; laporan lain masih menunggu verifikasi atau ditolak. TC-K06 semula menghasilkan 401 karena katalog wajib login; setelah katalog dijadikan publik atas saran dosen, hasilnya 200 sehingga baris tersebut diperbarui.
 
-| ID     | FR    | Jenis                  | Langkah                                                  | Hasil yang diharapkan                                                              | Hasil aktual                                                                | Status  |
-| ------ | ----- | ---------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------- |
-| TC-K01 | FR-03 | Normal                 | `GET /api/katalog` dengan token                          | 200, hanya barang berstatus "Tersedia", ada `meta`                                 | 200, hanya laporan 1, `meta.total` 1                                        | Sesuai  |
-| TC-K02 | FR-03 | Normal                 | `GET /api/katalog?cari=dompet`                           | 200, hanya barang yang namanya atau deskripsinya memuat "dompet"                   | 200, laporan 1                                                              | Sesuai  |
-| TC-K03 | FR-03 | Normal                 | `GET /api/katalog?kategori=elektronik&batas=5&halaman=1` | 200, hanya kategori elektronik                                                     | 200, data kosong, `total` 0 (belum ada barang elektronik yang tersedia)     | Sesuai  |
-| TC-K04 | FR-03 | Normal                 | `GET /api/katalog/1`                                     | 200, detail barang                                                                 | 200, detail laporan 1 tanpa `idPengguna`                                    | Sesuai  |
-| TC-K05 | FR-03 | Normal                 | Paging: `?batas=1&halaman=2` setelah dua barang tersedia | 200, satu barang, `totalHalaman` 2                                                 | 200, `meta`: halaman 2, batas 1, total 17, totalHalaman 17 †                                                                     | 200, `meta`: halaman 2, batas 1, total 17, totalHalaman 17 † |
-| TC-K06 | FR-03 | Invalid                | `GET /api/katalog` tanpa token                           | 401, "Anda harus login terlebih dahulu"                                            | 401, "Anda harus login terlebih dahulu"                                     | Sesuai  |
-| TC-K07 | FR-03 | Invalid                | `?kategori=senjata`                                      | 400, daftar kategori yang diizinkan                                                | 400, "Kategori harus salah satu dari: ..." †                                                                     | 400, "Kategori harus salah satu dari: ..." † |
-| TC-K08 | FR-03 | Invalid                | `?halaman=0&batas=51`                                    | 400, halaman harus positif dan batas 1-50                                          | 400, "Halaman harus berupa bilangan bulat positif" dan "Batas per halaman harus bilangan bulat 1-50" †                                                                     | 400, "Halaman harus berupa bilangan bulat positif" dan "Batas per halaman harus bilangan bulat 1-50" † |
-| TC-K09 | FR-03 | Invalid                | `GET /api/katalog/abc`                                   | 400, "ID laporan tidak valid"                                                      | 400, "ID laporan tidak valid" †                                                                     | 400, "ID laporan tidak valid" † |
-| TC-K10 | FR-03 | Invalid                | `GET /api/katalog/9999`                                  | 404, "Barang tidak ditemukan di katalog"                                           | 404, "Barang tidak ditemukan di katalog" †                                                                     | 404, "Barang tidak ditemukan di katalog" † |
-| TC-K11 | FR-03 | Invalid                | `GET /api/katalog/<id laporan hilang>`                   | 404, laporan hilang tidak ada di katalog                                           | 404, "Barang tidak ditemukan di katalog" †                                                                     | 404, "Barang tidak ditemukan di katalog" † |
-| TC-K12 | FR-03 | Invalid                | `GET /api/katalog/<id laporan yang belum diverifikasi>`  | 404, barang belum tampil di katalog                                                | 404, "Barang tidak ditemukan di katalog" †                                                                     | 404, "Barang tidak ditemukan di katalog" † |
-| TC-K13 | FR-03 | Edge (SQL injection)   | `?cari=' OR '1'='1`                                      | 200, data kosong, tabel tetap ada, tidak semua barang tampil                       | 200, `data` kosong, `total` 0; tidak ada baris yang bocor †                                                                     | 200, `data` kosong, `total` 0; tidak ada baris yang bocor † |
-| TC-K14 | FR-03 | Edge (karakter khusus) | `?cari=%` dan `?cari=_`                                  | 200, hanya barang yang namanya benar-benar memuat karakter itu, bukan semua barang | 200, `data` kosong, `total` 0; `%` dan `_` diperlakukan sebagai teks biasa †                                                                     | 200, `data` kosong, `total` 0; `%` dan `_` diperlakukan sebagai teks biasa † |
-| TC-K15 | FR-03 | Edge (batas)           | `cari` 101 karakter                                      | 400, "Kata kunci pencarian maksimal 100 karakter"                                  | 400, "Validasi gagal", errors: "Kata kunci pencarian maksimal 100 karakter" | Sesuai  |
-| TC-K16 | FR-03 | Edge                   | `?cari=&kategori=&halaman=&batas=` (semua kosong)        | 200, diperlakukan sebagai tanpa filter                                             | 200, laporan 1, `meta` halaman 1 dan batas 10 (nilai bawaan)                | Sesuai  |
+| ID     | FR    | Jenis                  | Langkah                                                      | Hasil yang diharapkan                                                              | Hasil aktual                                                                                           | Status                                                                                                 |
+| ------ | ----- | ---------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| TC-K01 | FR-03 | Normal                 | `GET /api/katalog` dengan token                              | 200, hanya barang berstatus "Tersedia", ada `meta`                                 | 200, hanya laporan 1, `meta.total` 1                                                                   | Sesuai                                                                                                 |
+| TC-K02 | FR-03 | Normal                 | `GET /api/katalog?cari=dompet`                               | 200, hanya barang yang namanya atau deskripsinya memuat "dompet"                   | 200, laporan 1                                                                                         | Sesuai                                                                                                 |
+| TC-K03 | FR-03 | Normal                 | `GET /api/katalog?kategori=elektronik&batas=5&halaman=1`     | 200, hanya kategori elektronik                                                     | 200, data kosong, `total` 0 (belum ada barang elektronik yang tersedia)                                | Sesuai                                                                                                 |
+| TC-K04 | FR-03 | Normal                 | `GET /api/katalog/1`                                         | 200, detail barang                                                                 | 200, detail laporan 1 tanpa `idPengguna`                                                               | Sesuai                                                                                                 |
+| TC-K05 | FR-03 | Normal                 | Paging: `?batas=1&halaman=2` setelah dua barang tersedia     | 200, satu barang, `totalHalaman` 2                                                 | 200, `meta`: halaman 2, batas 1, total 17, totalHalaman 17 †                                           | 200, `meta`: halaman 2, batas 1, total 17, totalHalaman 17 †                                           |
+| TC-K06 | FR-03 | Normal                 | `GET /api/katalog` dan `GET /api/katalog/hilang` tanpa token | 200 (katalog publik), tanpa field `idPengguna` dan `kontak`                        | 200 pada keduanya; tidak ada field `idPengguna` maupun `kontak` †                                      |
+| TC-K07 | FR-03 | Invalid                | `?kategori=senjata`                                          | 400, daftar kategori yang diizinkan                                                | 400, "Kategori harus salah satu dari: ..." †                                                           | 400, "Kategori harus salah satu dari: ..." †                                                           |
+| TC-K08 | FR-03 | Invalid                | `?halaman=0&batas=51`                                        | 400, halaman harus positif dan batas 1-50                                          | 400, "Halaman harus berupa bilangan bulat positif" dan "Batas per halaman harus bilangan bulat 1-50" † | 400, "Halaman harus berupa bilangan bulat positif" dan "Batas per halaman harus bilangan bulat 1-50" † |
+| TC-K09 | FR-03 | Invalid                | `GET /api/katalog/abc`                                       | 400, "ID laporan tidak valid"                                                      | 400, "ID laporan tidak valid" †                                                                        | 400, "ID laporan tidak valid" †                                                                        |
+| TC-K10 | FR-03 | Invalid                | `GET /api/katalog/9999`                                      | 404, "Barang tidak ditemukan di katalog"                                           | 404, "Barang tidak ditemukan di katalog" †                                                             | 404, "Barang tidak ditemukan di katalog" †                                                             |
+| TC-K11 | FR-03 | Invalid                | `GET /api/katalog/<id laporan hilang>`                       | 404, laporan hilang tidak ada di katalog                                           | 404, "Barang tidak ditemukan di katalog" †                                                             | 404, "Barang tidak ditemukan di katalog" †                                                             |
+| TC-K12 | FR-03 | Invalid                | `GET /api/katalog/<id laporan yang belum diverifikasi>`      | 404, barang belum tampil di katalog                                                | 404, "Barang tidak ditemukan di katalog" †                                                             | 404, "Barang tidak ditemukan di katalog" †                                                             |
+| TC-K13 | FR-03 | Edge (SQL injection)   | `?cari=' OR '1'='1`                                          | 200, data kosong, tabel tetap ada, tidak semua barang tampil                       | 200, `data` kosong, `total` 0; tidak ada baris yang bocor †                                            | 200, `data` kosong, `total` 0; tidak ada baris yang bocor †                                            |
+| TC-K14 | FR-03 | Edge (karakter khusus) | `?cari=%` dan `?cari=_`                                      | 200, hanya barang yang namanya benar-benar memuat karakter itu, bukan semua barang | 200, `data` kosong, `total` 0; `%` dan `_` diperlakukan sebagai teks biasa †                           | 200, `data` kosong, `total` 0; `%` dan `_` diperlakukan sebagai teks biasa †                           |
+| TC-K15 | FR-03 | Edge (batas)           | `cari` 101 karakter                                          | 400, "Kata kunci pencarian maksimal 100 karakter"                                  | 400, "Validasi gagal", errors: "Kata kunci pencarian maksimal 100 karakter"                            | Sesuai                                                                                                 |
+| TC-K16 | FR-03 | Edge                   | `?cari=&kategori=&halaman=&batas=` (semua kosong)            | 200, diperlakukan sebagai tanpa filter                                             | 200, laporan 1, `meta` halaman 1 dan batas 10 (nilai bawaan)                                           | Sesuai                                                                                                 |
 
 ### 4.7 FR-04, FR-05, FR-09 dan fitur tambahan (24 November 2026)
 
-| ID | FR | Jenis | Langkah | Hasil yang diharapkan | Hasil aktual |
-| -- | -- | ----- | ------- | --------------------- | ------------ |
-| TC-KL01 | FR-04 | Invalid | `POST /api/klaim` tanpa token | 401 | 401, "Anda harus login terlebih dahulu" |
-| TC-KL02 | FR-04 | Invalid | Klaim laporan yang belum diverifikasi | 404 | 404, "Barang tidak ditemukan di katalog" |
-| TC-KL03 | FR-04 | Invalid | Klaim barang yang dilaporkan sendiri | 403 | 403, "Anda tidak dapat mengklaim barang yang Anda laporkan sendiri" |
-| TC-KL04 | FR-04 | Invalid | Klaim tanpa `ciriKhusus` | 400 | 400, "Ciri khusus barang wajib diisi" |
-| TC-KL05 | FR-04 | Invalid | Klaim tanpa `fotoBukti` | 400 | 400, "Foto bukti kepemilikan wajib diunggah" |
-| TC-KL06 | FR-04 | Invalid | Klaim dengan token satpam | 403 | 403, "Anda tidak punya akses ke fitur ini" |
-| TC-KL07 | FR-04 | Normal | Klaim barang Tersedia milik akun lain dengan data valid | 201, status `Pending` | 201, "Klaim berhasil diajukan dan menunggu validasi Satpam", status `Pending` |
-| TC-KL08 | FR-04 | Invalid | Klaim barang yang sama saat klaim pertama masih Pending | 409 | 409, "Anda sudah mengajukan klaim untuk barang ini dan masih menunggu validasi" |
-| TC-KL09 | FR-04 | Normal | `GET /api/klaim/saya` | 200, memuat klaim akun | 200, berisi klaim yang baru diajukan |
-| TC-KL10 | FR-05 | Invalid | `GET /api/klaim/pending` dengan token civitas | 403 | 403, "Anda tidak punya akses ke fitur ini" |
-| TC-KL11 | FR-05 | Normal | `GET /api/klaim/pending` dengan token satpam | 200, daftar klaim Pending | 200, daftar klaim beserta nomor loker |
-| TC-KL12 | FR-09 | Invalid | `serahkan` klaim yang masih Pending | 409 | 409, "Klaim belum atau tidak dapat diserahkan (status: Pending)" |
-| TC-KL13 | FR-05 | Invalid | Tolak tanpa alasan | 400 | 400, "Alasan penolakan wajib diisi" |
-| TC-KL14 | FR-05 | Normal | Setujui klaim Pending | 200, status `Disetujui` | 200, "Klaim disetujui. Barang siap diambil oleh pengaju" |
-| TC-KL15 | FR-05 | Invalid | Setujui klaim yang sudah diproses | 409 | 409, "Klaim sudah diproses (status: Disetujui)" |
-| TC-KL16 | FR-09 | Normal | `GET /api/klaim/:id/kandidat-hilang` | 200, laporan hilang Dicari milik pengaju | 200, daftar kandidat dengan penanda `kategoriSama` |
-| TC-KL17 | FR-09 | Invalid | `serahkan` dengan `idLaporanHilang` milik akun lain | 400, transaksi batal | 400, "Laporan hilang yang dipilih tidak valid"; klaim tetap Disetujui |
-| TC-KL18 | FR-09 | Normal | `serahkan` dengan `idLaporanHilang` milik pengaju | 200; klaim, temuan, dan hilang `Selesai`; loker `kosong` | 200, "Barang telah diserahkan kepada pemilik dan loker dikosongkan"; status klaim, temuan, dan hilang `Selesai`, loker `kosong` |
-| TC-KL19 | FR-09 | Invalid | `serahkan` ulang klaim yang sudah Selesai | 409 | 409, "Klaim belum atau tidak dapat diserahkan (status: Selesai)" |
-| TC-KL20 | Tambahan | Edge (privasi) | `GET /api/katalog/hilang` dan cari `kontak` pada respons | Kontak tidak muncul | Tidak ada field `kontak` pada respons |
-| TC-KL21 | Tambahan | Invalid | `POST /api/laporan/:id/ditemukan` pada laporan hilang milik akun lain | 404 | 404, "Laporan tidak ditemukan" |
-| TC-KL22 | Tambahan | Normal | `ditemukan` oleh pemilik laporan hilang berstatus Dicari | 200, status `Selesai` | 200, "Laporan ditandai sudah ketemu" |
-| TC-KL23 | Tambahan | Invalid | `ditemukan` ulang pada laporan yang sudah Selesai | 409 | 409, "Laporan sudah diproses (status: Selesai)" |
+| ID      | FR       | Jenis          | Langkah                                                               | Hasil yang diharapkan                                    | Hasil aktual                                                                                                                    |
+| ------- | -------- | -------------- | --------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| TC-KL01 | FR-04    | Invalid        | `POST /api/klaim` tanpa token                                         | 401                                                      | 401, "Anda harus login terlebih dahulu"                                                                                         |
+| TC-KL02 | FR-04    | Invalid        | Klaim laporan yang belum diverifikasi                                 | 404                                                      | 404, "Barang tidak ditemukan di katalog"                                                                                        |
+| TC-KL03 | FR-04    | Invalid        | Klaim barang yang dilaporkan sendiri                                  | 403                                                      | 403, "Anda tidak dapat mengklaim barang yang Anda laporkan sendiri"                                                             |
+| TC-KL04 | FR-04    | Invalid        | Klaim tanpa `ciriKhusus`                                              | 400                                                      | 400, "Ciri khusus barang wajib diisi"                                                                                           |
+| TC-KL05 | FR-04    | Invalid        | Klaim tanpa `fotoBukti`                                               | 400                                                      | 400, "Foto bukti kepemilikan wajib diunggah"                                                                                    |
+| TC-KL06 | FR-04    | Invalid        | Klaim dengan token satpam                                             | 403                                                      | 403, "Anda tidak punya akses ke fitur ini"                                                                                      |
+| TC-KL07 | FR-04    | Normal         | Klaim barang Tersedia milik akun lain dengan data valid               | 201, status `Pending`                                    | 201, "Klaim berhasil diajukan dan menunggu validasi Satpam", status `Pending`                                                   |
+| TC-KL08 | FR-04    | Invalid        | Klaim barang yang sama saat klaim pertama masih Pending               | 409                                                      | 409, "Anda sudah mengajukan klaim untuk barang ini dan masih menunggu validasi"                                                 |
+| TC-KL09 | FR-04    | Normal         | `GET /api/klaim/saya`                                                 | 200, memuat klaim akun                                   | 200, berisi klaim yang baru diajukan                                                                                            |
+| TC-KL10 | FR-05    | Invalid        | `GET /api/klaim/pending` dengan token civitas                         | 403                                                      | 403, "Anda tidak punya akses ke fitur ini"                                                                                      |
+| TC-KL11 | FR-05    | Normal         | `GET /api/klaim/pending` dengan token satpam                          | 200, daftar klaim Pending                                | 200, daftar klaim beserta nomor loker                                                                                           |
+| TC-KL12 | FR-09    | Invalid        | `serahkan` klaim yang masih Pending                                   | 409                                                      | 409, "Klaim belum atau tidak dapat diserahkan (status: Pending)"                                                                |
+| TC-KL13 | FR-05    | Invalid        | Tolak tanpa alasan                                                    | 400                                                      | 400, "Alasan penolakan wajib diisi"                                                                                             |
+| TC-KL14 | FR-05    | Normal         | Setujui klaim Pending                                                 | 200, status `Disetujui`                                  | 200, "Klaim disetujui. Barang siap diambil oleh pengaju"                                                                        |
+| TC-KL15 | FR-05    | Invalid        | Setujui klaim yang sudah diproses                                     | 409                                                      | 409, "Klaim sudah diproses (status: Disetujui)"                                                                                 |
+| TC-KL16 | FR-09    | Normal         | `GET /api/klaim/:id/kandidat-hilang`                                  | 200, laporan hilang Dicari milik pengaju                 | 200, daftar kandidat dengan penanda `kategoriSama`                                                                              |
+| TC-KL17 | FR-09    | Invalid        | `serahkan` dengan `idLaporanHilang` milik akun lain                   | 400, transaksi batal                                     | 400, "Laporan hilang yang dipilih tidak valid"; klaim tetap Disetujui                                                           |
+| TC-KL18 | FR-09    | Normal         | `serahkan` dengan `idLaporanHilang` milik pengaju                     | 200; klaim, temuan, dan hilang `Selesai`; loker `kosong` | 200, "Barang telah diserahkan kepada pemilik dan loker dikosongkan"; status klaim, temuan, dan hilang `Selesai`, loker `kosong` |
+| TC-KL19 | FR-09    | Invalid        | `serahkan` ulang klaim yang sudah Selesai                             | 409                                                      | 409, "Klaim belum atau tidak dapat diserahkan (status: Selesai)"                                                                |
+| TC-KL20 | Tambahan | Edge (privasi) | `GET /api/katalog/hilang` dan cari `kontak` pada respons              | Kontak tidak muncul                                      | Tidak ada field `kontak` pada respons                                                                                           |
+| TC-KL21 | Tambahan | Invalid        | `POST /api/laporan/:id/ditemukan` pada laporan hilang milik akun lain | 404                                                      | 404, "Laporan tidak ditemukan"                                                                                                  |
+| TC-KL22 | Tambahan | Normal         | `ditemukan` oleh pemilik laporan hilang berstatus Dicari              | 200, status `Selesai`                                    | 200, "Laporan ditandai sudah ketemu"                                                                                            |
+| TC-KL23 | Tambahan | Invalid        | `ditemukan` ulang pada laporan yang sudah Selesai                     | 409                                                      | 409, "Laporan sudah diproses (status: Selesai)"                                                                                 |
 
 Catatan: query memakai parameter (`?`), sehingga input seperti pada TC-08 diperlakukan sebagai data, bukan perintah SQL. Karakter HTML pada TC-11 disimpan apa adanya; pencegahan XSS dilakukan saat data ditampilkan di antarmuka, di luar cakupan tugas ini.
 
@@ -704,9 +720,9 @@ Riwayat perintah terminal pengerjaan dan pengujian terlampir di LMS sebagai bukt
 
 ## 5. Daftar Kontribusi Anggota
 
-| Anggota                      | Kontribusi |
-| ---------------------------- | ---------- |
-| Faiz Abyakta Santoso         | models, routes |
-| Fandy Ahmad Fahrezy          | controllers, utils, WhatsApp Gateway, pengujian dan perbaikan |
+| Anggota                      | Kontribusi                                                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Faiz Abyakta Santoso         | models, routes                                                                                                   |
+| Fandy Ahmad Fahrezy          | controllers, utils, WhatsApp Gateway, pengujian dan perbaikan                                                    |
 | Muhammad Ghassan Dzul Hannan | validasi, perbaikan code review, pengujian, frontend (React), fitur klaim, katalog hilang, dan penyerahan barang |
-| Yazid Dio Alamgir            | README, desain logo, service |
+| Yazid Dio Alamgir            | README, desain logo, service                                                                                     |
