@@ -32,7 +32,10 @@ app.use("/uploads", express.static(path.resolve("uploads")));
 
 app.use((req, res) => {
   console.warn(`[404] ${req.method} ${req.originalUrl}`);
-  res.status(404).json({ success: false, message: "Endpoint tidak ditemukan" });
+  const pesan = req.originalUrl.startsWith("/uploads/")
+    ? "File tidak ditemukan"
+    : "Endpoint tidak ditemukan";
+  res.status(404).json({ success: false, message: pesan });
 });
 
 app.use(errorHandler);
