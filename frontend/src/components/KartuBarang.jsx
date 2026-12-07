@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { formatTanggal, urlFoto } from "../utils/format";
+import FotoBarang from "./FotoBarang";
 
 function KartuBarang({ barang, jenis = "temuan" }) {
   const foto = urlFoto(barang.fotoBarang);
@@ -11,11 +12,7 @@ function KartuBarang({ barang, jenis = "temuan" }) {
       className="kartu"
     >
       <div className="kartu-foto">
-        {foto ? (
-          <img src={foto} alt={barang.namaBarang} loading="lazy" />
-        ) : (
-          <span className="kartu-kosong">Tanpa foto</span>
-        )}
+        <FotoBarang key={foto} src={foto} alt={barang.namaBarang} lazy />
         <span className="badge">{barang.kategori}</span>
       </div>
       <div className="kartu-isi">

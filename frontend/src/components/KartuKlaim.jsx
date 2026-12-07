@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../api/client";
 import { formatTanggal, urlFoto } from "../utils/format";
 import Alert from "./Alert";
+import FotoBarang from "./FotoBarang";
 
 const tanpaError = { message: "", details: [] };
 
-// mode "pending": satpam menyetujui/menolak. mode "disetujui": satpam
-// menyerahkan barang ke pemilik dan loker dikosongkan.
 function KartuKlaim({ klaim, mode, onSelesai, onSinkron }) {
   const [tolak, setTolak] = useState(false);
   const [alasan, setAlasan] = useState("");
@@ -79,19 +78,21 @@ function KartuKlaim({ klaim, mode, onSelesai, onSinkron }) {
     <article className="verif klaim-kartu">
       <div className="klaim-fotos">
         <figure>
-          {fotoBarang ? (
-            <img src={fotoBarang} alt="Foto barang di loker" loading="lazy" />
-          ) : (
-            <span className="kartu-kosong">Tanpa foto</span>
-          )}
+          <FotoBarang
+            key={fotoBarang}
+            src={fotoBarang}
+            alt="Foto barang di loker"
+            lazy
+          />
           <figcaption>Foto barang</figcaption>
         </figure>
         <figure>
-          {fotoBukti ? (
-            <img src={fotoBukti} alt="Foto bukti klaim" loading="lazy" />
-          ) : (
-            <span className="kartu-kosong">Tanpa foto</span>
-          )}
+          <FotoBarang
+            key={fotoBukti}
+            src={fotoBukti}
+            alt="Foto bukti klaim"
+            lazy
+          />
           <figcaption>Foto bukti</figcaption>
         </figure>
       </div>

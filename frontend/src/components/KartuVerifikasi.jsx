@@ -2,6 +2,7 @@ import { useState } from "react";
 import { apiRequest } from "../api/client";
 import { formatTanggal, urlFoto } from "../utils/format";
 import Alert from "./Alert";
+import FotoBarang from "./FotoBarang";
 
 const tanpaError = { message: "", details: [] };
 
@@ -47,11 +48,7 @@ function KartuVerifikasi({ laporan, loker, onSelesai, onSinkron }) {
   return (
     <article className="verif">
       <div className="verif-foto">
-        {foto ? (
-          <img src={foto} alt={laporan.namaBarang} loading="lazy" />
-        ) : (
-          <span className="kartu-kosong">Tanpa foto</span>
-        )}
+        <FotoBarang key={foto} src={foto} alt={laporan.namaBarang} lazy />
       </div>
 
       <div className="verif-isi">

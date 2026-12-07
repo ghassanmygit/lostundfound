@@ -4,6 +4,7 @@ import { apiRequest, clearToken } from "../api/client";
 import Alert from "../components/Alert";
 import { formatTanggal, urlFoto } from "../utils/format";
 import useJudul from "../utils/useJudul";
+import FotoBarang from "../components/FotoBarang";
 import "./Katalog.css";
 import "./LaporanSaya.css";
 import "./KlaimSaya.css";
@@ -69,11 +70,13 @@ function KlaimSaya() {
           return (
             <article className="lap" key={item.idKlaim}>
               <div className="lap-foto">
-                {foto ? (
-                  <img src={foto} alt="Foto bukti klaim" loading="lazy" />
-                ) : (
-                  <span>Tanpa foto</span>
-                )}
+                <FotoBarang
+                  key={foto}
+                  src={foto}
+                  alt="Foto bukti klaim"
+                  lazy
+                  kelas=""
+                />
               </div>
               <div className="lap-isi">
                 <div className="lap-baris">

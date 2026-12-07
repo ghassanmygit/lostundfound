@@ -8,6 +8,7 @@ import "./Katalog.css";
 import FormKlaim from "../components/FormKlaim";
 import { getSession } from "../utils/auth";
 import useJudul from "../utils/useJudul";
+import FotoBarang from "../components/FotoBarang";
 import "./KlaimSaya.css";
 
 const teks = {
@@ -77,11 +78,7 @@ function DetailBarang({ jenis = "temuan" }) {
       {barang && (
         <article className="detail">
           <div className="detail-foto">
-            {foto ? (
-              <img src={foto} alt={barang.namaBarang} />
-            ) : (
-              <span className="kartu-kosong">Tanpa foto</span>
-            )}
+            <FotoBarang key={foto} src={foto} alt={barang.namaBarang} />
           </div>
           <div className="detail-isi">
             <span className="badge badge-biru">{barang.kategori}</span>
