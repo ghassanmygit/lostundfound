@@ -8,8 +8,9 @@
 
 .judul-sub {
   margin: 4px 0 20px;
-  font-size: 0.9rem;
-  color: var(--teks-redup);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--biru);
 }
 
 .filter {
@@ -212,9 +213,62 @@
 }
 
 .kosong {
-  padding: 40px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 8px 0 24px;
+  padding: 36px 24px;
+  border-radius: 24px;
   text-align: center;
   color: var(--teks-redup);
+  background: var(--putih);
+  box-shadow: 0 4px 14px rgb(22 55 110 / 0.08);
+}
+
+.kosong-ikon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  color: var(--biru);
+  background: var(--biru-muda);
+}
+
+.kosong h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--biru-tua);
+}
+
+.kosong p {
+  max-width: 320px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.kartu-skeleton {
+  background: linear-gradient(100deg, #dbe5f6 30%, #eef3fc 50%, #dbe5f6 70%);
+  background-size: 200% 100%;
+  box-shadow: none;
+  animation: kilau 1.2s linear infinite;
+}
+
+@keyframes kilau {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kartu-skeleton {
+    animation: none;
+  }
 }
 
 .paging {
@@ -509,4 +563,24 @@
 
 .pengantar-sekunder:hover {
   background: rgb(255 255 255 / 0.15);
+}
+
+@media (max-width: 699px) {
+  .pengantar {
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 16px 18px;
+  }
+
+  .pengantar h2 {
+    font-size: 1rem;
+  }
+
+  .pengantar p {
+    display: none;
+  }
+
+  .pengantar-aksi a {
+    padding: 8px 16px;
+  }
 }

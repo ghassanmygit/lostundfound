@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { clearToken } from "../api/client";
 import { getSession } from "../utils/auth";
@@ -6,20 +7,42 @@ function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const session = getSession();
+  const [buka, setBuka] = useState(false);
+
+  // Tutup menu seluler setiap kali pindah halaman.
+  useEffect(() => {
+    setBuka(false);
+  }, [location.pathname]);
+
+  // Tutup menu dengan tombol Esc.
+  useEffect(() => {
+    if (!buka) return undefined;
+    const handleEsc = (e) => {
+      if (e.key === "Escape") setBuka(false);
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [buka]);
 
   const handleKeluar = () => {
     clearToken();
+    setBuka(false);
     navigate("/katalog");
   };
 
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <span className="navbar-brand">
+        <Link to="/katalog" className="navbar-brand">
           <img className="navbar-logo" src="/logo.png" alt="" />
           Lost &amp; Found
-        </span>
-        <nav className="navbar-menu">
+        </Link>
+
+        <nav
+          id="menu-utama"
+          className={`navbar-menu ${buka ? "terbuka" : ""}`}
+          aria-label="Menu utama"
+        >
           {session?.role === "satpam" && (
             <>
               <NavLink to="/satpam" end>
@@ -36,6 +59,7 @@ function Navbar() {
             <NavLink to="/klaim-saya">Klaim Saya</NavLink>
           )}
         </nav>
+
         {session ? (
           <button
             type="button"
@@ -45,17 +69,37 @@ function Navbar() {
             Keluar
           </button>
         ) : (
-          <span className="navbar-akun">
-            <Link
-              className="navbar-keluar navbar-masuk"
-              to="/login"
-              state={{ from: location }}
-            >
-              Masuk
-            </Link>
-          </span>
+          <Link
+            className="navbar-keluar navbar-masuk"
+            to="/login"
+            state={{ from: location }}
+          >
+            Masuk
+          </Link>
         )}
+
+        <button
+          type="button"
+          className={`navbar-burger ${buka ? "terbuka" : ""}`}
+          aria-label={buka ? "Tutup menu" : "Buka menu"}
+          aria-expanded={buka}
+          aria-controls="menu-utama"
+          onClick={() => setBuka((b) => !b)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
       </div>
+
+      {buka && (
+        <button
+          type="button"
+          className="navbar-lapis"
+          aria-label="Tutup menu"
+          onClick={() => setBuka(false)}
+        />
+      )}
     </header>
   );
 }

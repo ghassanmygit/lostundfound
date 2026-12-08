@@ -125,14 +125,41 @@ function Katalog({ jenis = "temuan" }) {
       <Alert message={error} />
 
       {!loading && !error && data.length === 0 && (
-        <p className="kosong">Tidak ada barang yang cocok.</p>
+        <div className="kosong">
+          <span className="kosong-ikon">
+            <svg
+              viewBox="0 0 24 24"
+              width="30"
+              height="30"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4 4" />
+            </svg>
+          </span>
+          <h3>Belum ada barang</h3>
+          <p>
+            {cari || kategori
+              ? "Coba kata kunci atau kategori yang lain."
+              : jenis === "hilang"
+                ? "Belum ada laporan barang hilang yang masih dicari."
+                : "Belum ada barang temuan yang sudah diverifikasi Satpam."}
+          </p>
+        </div>
       )}
 
-      <div className={`grid ${loading ? "memuat" : ""}`}>
-        {data.map((barang) => (
-          <KartuBarang key={barang.idLaporan} barang={barang} jenis={jenis} />
-        ))}
-      </div>
+      {loading && data.length === 0 && (
+        <div className="grid" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="kartu kartu-skeleton" />
+          ))}
+        </div>
+      )}
 
       {meta && meta.totalHalaman > 1 && (
         <nav className="paging" aria-label="Halaman">
