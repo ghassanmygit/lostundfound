@@ -153,6 +153,12 @@ function Katalog({ jenis = "temuan" }) {
         </div>
       )}
 
+      <div className={`grid ${loading ? "memuat" : ""}`}>
+        {data.map((barang) => (
+          <KartuBarang key={barang.idLaporan} barang={barang} jenis={jenis} />
+        ))}
+      </div>
+
       {loading && data.length === 0 && (
         <div className="grid" aria-hidden="true">
           {[0, 1, 2].map((i) => (

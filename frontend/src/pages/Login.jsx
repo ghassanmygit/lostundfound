@@ -4,6 +4,7 @@ import { apiRequest, saveToken } from "../api/client";
 import Alert from "../components/Alert";
 import AuthLayout from "../components/AuthLayout";
 import FormField from "../components/FormField";
+import Lipat from "../components/Lipat";
 import useJudul from "../utils/useJudul";
 
 function Login() {
@@ -14,9 +15,20 @@ function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Bagian sandi terbuka otomatis saat email diisi, atau lewat tombol panah.
+  const [buka, setBuka] = useState(false);
+
+  const handleEmail = (e) => {
+    setEmail(e.target.value);
+    if (e.target.value.trim()) setBuka(true);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!buka) {
+      setBuka(true);
+      return;
+    }
     setError("");
     setLoading(true);
     try {
@@ -44,7 +56,12 @@ function Login() {
   };
 
   return (
-    <AuthLayout title="Masuk" subtitle="Lost & Found UIN Jakarta">
+    <AuthLayout
+      title="Masuk"
+      subtitle="Lost & Found UIN Jakarta"
+      buka={buka}
+      onToggle={() => setBuka((b) => !b)}
+    >
       <form onSubmit={handleSubmit} noValidate>
         <Alert message={error}>
           {error.includes("belum aktif") && (
@@ -60,40 +77,42 @@ function Login() {
           autoComplete="email"
           placeholder="Email resmi kampus"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <FormField
-          id="password"
-          label="Kata Sandi"
-          icon="lock"
-          type="password"
-          autoComplete="current-password"
-          placeholder="Masukkan kata sandi"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={handleEmail}
           required
         />
 
-        <button className="btn" type="submit" disabled={loading}>
-          {loading ? "Memproses..." : "Masuk"}
-        </button>
+        <Lipat buka={buka}>
+          <FormField
+            id="password"
+            label="Kata Sandi"
+            icon="lock"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Masukkan kata sandi"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <button className="btn" type="submit" disabled={loading}>
+            {loading ? "Memproses..." : "Masuk"}
+          </button>
+        </Lipat>
       </form>
 
-      <p className="auth-links">
-        <Link to="/kirim-ulang-verifikasi">Kirim ulang tautan verifikasi</Link>
-      </p>
       <p className="auth-switch">
         Belum punya akun? <Link to="/registrasi">Daftar</Link>
       </p>
       <p className="auth-links">
-        <Link to="/katalog">Lihat katalog tanpa masuk</Link>
+        <Link to="/katalog">Lihat katalog tanpa masuk &rarr;</Link>
       </p>
-      <p className="auth-staf">
-        <Link className="link-gelap" to="/petugas">
-          Masuk sebagai petugas
-        </Link>
-      </p>
+
+      <Lipat buka={buka}>
+        <p className="auth-staf">
+          <Link className="link-gelap" to="/petugas">
+            Masuk sebagai petugas
+          </Link>
+        </p>
+      </Lipat>
     </AuthLayout>
   );
 }

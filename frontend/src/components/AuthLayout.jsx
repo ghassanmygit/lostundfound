@@ -1,16 +1,9 @@
-import { useState } from "react";
 import Footer from "./Footer";
 import "./AuthLayout.css";
 
-// lipat: di layar kecil, kartu awalnya tertutup dan terbuka saat diketuk.
-function AuthLayout({ title, subtitle, lipat = false, children }) {
-  const [terbuka, setTerbuka] = useState(!lipat);
-  const kelas = ["auth", lipat && "auth--lipat", terbuka && "is-open"]
-    .filter(Boolean)
-    .join(" ");
-
+function AuthLayout({ title, subtitle, buka, onToggle, children }) {
   return (
-    <div className={kelas}>
+    <div className="auth">
       <div className="auth-body">
         <aside className="auth-brand">
           <img
@@ -32,14 +25,13 @@ function AuthLayout({ title, subtitle, lipat = false, children }) {
             <div className="auth-head">
               <h1>{title}</h1>
               <p className="sub">{subtitle}</p>
-              {lipat && (
+              {onToggle && (
                 <button
                   type="button"
-                  className="auth-toggle"
-                  aria-expanded={terbuka}
-                  aria-controls="auth-isi"
-                  aria-label={terbuka ? "Tutup form" : "Buka form"}
-                  onClick={() => setTerbuka(!terbuka)}
+                  className={`auth-toggle ${buka ? "buka" : ""}`}
+                  aria-expanded={buka}
+                  aria-label={buka ? "Tutup form" : "Buka form"}
+                  onClick={onToggle}
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -49,14 +41,12 @@ function AuthLayout({ title, subtitle, lipat = false, children }) {
                     strokeLinejoin="round"
                     aria-hidden="true"
                   >
-                    <path d="M6 15l6-6 6 6" />
+                    <path d="M6 9l6 6 6-6" />
                   </svg>
                 </button>
               )}
             </div>
-            <div className="auth-isi" id="auth-isi">
-              <div className="auth-isi-inner">{children}</div>
-            </div>
+            {children}
           </div>
         </main>
       </div>
