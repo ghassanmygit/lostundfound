@@ -100,14 +100,14 @@ a.navbar-keluar {
 }
 
 .navbar-masuk {
-  color: var(--biru-tua);
-  background: var(--kuning);
-  border-color: var(--kuning);
+  color: var(--putih);
+  background: #1b8278;
+  border-color: #1b8278;
 }
 
 .navbar-masuk:hover {
-  background: var(--kuning);
-  filter: brightness(0.95);
+  background: #1b8278;
+  filter: brightness(1.12);
 }
 
 /* Tombol menu (hamburger) hanya tampil di layar kecil */

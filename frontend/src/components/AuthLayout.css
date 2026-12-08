@@ -106,16 +106,6 @@
   color: var(--biru);
 }
 
-.auth-form h1::after {
-  content: "";
-  display: block;
-  width: 36px;
-  height: 4px;
-  margin-top: 6px;
-  border-radius: 4px;
-  background: var(--kuning);
-}
-
 .auth-form .sub {
   margin: 8px 0 0;
   font-size: 0.85rem;
@@ -280,13 +270,5 @@
     padding: 48px;
     border-radius: 0;
     box-shadow: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lipat,
-  .lipat.buka,
-  .auth-toggle svg {
-    transition: none;
   }
 }
