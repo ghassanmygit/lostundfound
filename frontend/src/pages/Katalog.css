@@ -1,8 +1,9 @@
 .judul {
   margin: 0;
-  font-size: 1.8rem;
-  font-weight: 600;
-  color: var(--biru);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--biru-tua);
 }
 
 .judul-sub {
@@ -31,8 +32,24 @@
   box-shadow: 0 2px 8px rgb(22 55 110 / 0.08);
 }
 
-.filter input {
-  flex: 1 1 220px;
+.cari {
+  position: relative;
+  flex: 1 1 260px;
+  display: block;
+}
+
+.cari svg {
+  position: absolute;
+  top: 50%;
+  left: 18px;
+  translate: 0 -50%;
+  color: var(--biru);
+  pointer-events: none;
+}
+
+.cari input {
+  width: 100%;
+  padding-left: 48px;
 }
 
 .filter select {
@@ -68,25 +85,29 @@
 }
 
 .kartu {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  display: block;
   overflow: hidden;
+  aspect-ratio: 16 / 10;
   border-radius: 24px;
-  color: var(--teks);
-  background: var(--putih);
-  box-shadow: 0 4px 14px rgb(22 55 110 / 0.1);
-  transition: transform 0.15s;
+  color: var(--putih);
+  background: var(--biru-tua);
+  box-shadow: 0 8px 22px rgb(22 55 110 / 0.18);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .kartu:hover {
   text-decoration: none;
-  transform: translateY(-3px);
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgb(22 55 110 / 0.26);
 }
 
 .kartu-foto {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  background: var(--biru-muda);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--biru) 0%, var(--biru-tua) 100%);
 }
 
 .kartu-foto,
@@ -101,6 +122,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.kartu:hover .kartu-foto img {
+  transform: scale(1.05);
 }
 
 .kartu-kosong {
@@ -113,11 +139,20 @@
   color: var(--teks-redup);
 }
 
+.kartu .kartu-kosong {
+  bottom: 38%;
+  color: rgb(255 255 255 / 0.7);
+}
+
 .badge {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 3px 12px;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 66px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 12px;
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 500;
@@ -125,26 +160,55 @@
   background: var(--kuning);
 }
 
-.kartu-isi {
-  padding: 14px 16px 16px;
-}
-
-.kartu-isi h3 {
-  margin: 0 0 4px;
-  font-size: 1rem;
-  font-weight: 600;
+.kartu-status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
   color: var(--biru);
+  background: var(--putih);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
 }
 
-.kartu-isi p {
-  margin: 0 0 6px;
-  font-size: 0.85rem;
-  color: var(--teks-redup);
+.kartu-isi {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 44px 16px 14px;
+  background: linear-gradient(to top, rgb(14 38 82 / 0.92), rgb(14 38 82 / 0));
 }
 
 .kartu-isi small {
-  font-size: 0.75rem;
-  color: var(--teks-redup);
+  display: block;
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+.kartu-isi h3 {
+  margin: 2px 0 2px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--putih);
+}
+
+.kartu-isi p {
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+@media (min-width: 700px) {
+  .kartu {
+    aspect-ratio: 4 / 3;
+  }
 }
 
 .kosong {
@@ -281,7 +345,7 @@
 
 /* Layar kecil: kategori dan tombol Cari sebaris di bawah kolom pencarian. */
 @media (max-width: 699px) {
-  .filter input {
+  .filter .cari {
     flex: 1 1 100%;
     min-width: 0;
   }
@@ -301,6 +365,8 @@
   }
 }
 
+/* Dropdown kategori: daftar pilihan bergaya penuh di browser yang mendukung
+   (Chrome/Edge/Brave terbaru). Browser lain memakai dropdown bawaan. */
 @supports (appearance: base-select) {
   .filter select,
   .filter select::picker(select) {
