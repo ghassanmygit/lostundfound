@@ -85,10 +85,14 @@ function DetailBarang({ jenis = "temuan" }) {
             <h1>{barang.namaBarang}</h1>
             <p className="deskripsi">{barang.deskripsi}</p>
             <dl>
-              <dt>{t.lokasi}</dt>
-              <dd>{barang.lokasiPenitipan ?? barang.lokasiTerakhir}</dd>
-              <dt>{t.tanggal}</dt>
-              <dd>{formatTanggal(barang.tanggal)}</dd>
+              <div className="info">
+                <dt>{t.lokasi}</dt>
+                <dd>{barang.lokasiPenitipan ?? barang.lokasiTerakhir}</dd>
+              </div>
+              <div className="info">
+                <dt>{t.tanggal}</dt>
+                <dd>{formatTanggal(barang.tanggal)}</dd>
+              </div>
             </dl>
             <TombolBagikan />
             {bisaKlaim && (

@@ -268,3 +268,80 @@
   font-weight: 700;
   color: var(--teks);
 }
+
+.auth-brand {
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-brand::before,
+.auth-brand::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.07);
+  pointer-events: none;
+}
+
+.auth-brand::before {
+  top: -70px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+}
+
+.auth-brand::after {
+  bottom: 30px;
+  left: -80px;
+  width: 180px;
+  height: 180px;
+}
+
+.auth-brand > * {
+  position: relative;
+}
+
+.auth-logo {
+  padding: 8px;
+  border-radius: 28px;
+  background: var(--putih);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.25);
+}
+
+.auth-panel {
+  box-shadow: 0 -10px 30px rgb(0 0 0 / 0.12);
+}
+
+.auth-form h1 {
+  font-size: 2.1rem;
+}
+
+.auth-staf {
+  margin-top: 14px;
+}
+
+.auth-staf .link-gelap {
+  display: block;
+  padding: 11px 16px;
+  border: 1.5px solid var(--biru-muda);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--biru-tua);
+  transition: background-color 0.2s ease;
+}
+
+.auth-staf .link-gelap:hover {
+  text-decoration: none;
+  background: var(--biru-muda);
+}
+
+@media (min-width: 900px) {
+  .auth-panel {
+    box-shadow: none;
+  }
+  .auth-logo {
+    width: 104px;
+    height: 104px;
+  }
+}
