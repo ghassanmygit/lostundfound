@@ -61,3 +61,50 @@
   flex: none;
   width: 100%;
 }
+
+/* ===== Gaya baru: kartu klaim ===== */
+.sub-judul {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 32px 0 14px;
+  font-size: 1.15rem;
+  color: var(--biru-tua);
+}
+
+.sub-judul::before {
+  content: "";
+  width: 6px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--biru);
+}
+
+.klaim-fotos {
+  gap: 8px;
+  padding: 10px 10px 0;
+}
+
+.klaim-fotos figure {
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.klaim-fotos figcaption {
+  padding: 3px 12px;
+  background: rgb(22 55 110 / 0.85);
+}
+
+@media (min-width: 800px) {
+  .verif.klaim-kartu {
+    grid-template-columns: 400px minmax(0, 1fr);
+  }
+
+  .klaim-fotos {
+    padding: 10px 0 10px 10px;
+  }
+}
+
+.serah-pilih {
+  font-weight: 500;
+}

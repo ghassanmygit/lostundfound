@@ -133,3 +133,183 @@
   background: var(--putih);
   box-shadow: 0 4px 14px rgb(22 55 110 / 0.1);
 }
+
+/* ===== Gaya baru: kartu verifikasi ===== */
+.verif-daftar {
+  gap: 22px;
+}
+
+.verif {
+  border-radius: 28px;
+  box-shadow: 0 8px 26px rgb(22 55 110 / 0.13);
+}
+
+.verif-foto {
+  min-height: 220px;
+  margin: 10px 10px 0;
+  border-radius: 20px;
+}
+
+.verif-isi {
+  min-width: 0;
+  padding: 18px 22px 24px;
+}
+
+.verif-isi .badge-biru {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--biru-tua);
+  background: var(--kuning);
+}
+
+.verif-isi h3 {
+  margin: 10px 0 6px;
+  overflow-wrap: anywhere;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.verif-isi .deskripsi {
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+}
+
+.verif-isi dl {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.verif-isi .info {
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: var(--biru-muda);
+}
+
+.verif-isi dt {
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.verif-isi dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--biru-tua);
+}
+
+.verif-aksi .btn {
+  border-radius: 999px;
+}
+
+.btn-teks {
+  padding: 10px 20px;
+  border: 1.5px solid var(--biru-muda);
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+
+.btn-teks:hover:not(:disabled) {
+  background: var(--biru-muda);
+}
+
+.verif-aksi textarea {
+  border-radius: 18px;
+  background: var(--biru-muda);
+  border-color: transparent;
+}
+
+@media (min-width: 800px) {
+  .verif {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+
+  .verif-foto {
+    min-height: 0;
+    margin: 10px 0 10px 10px;
+  }
+
+  .verif-isi {
+    padding: 22px 26px 26px;
+  }
+}
+
+/* Dropdown loker bergaya sama dengan filter katalog */
+@supports (appearance: base-select) {
+  .verif-aksi select,
+  .verif-aksi select::picker(select) {
+    appearance: base-select;
+  }
+
+  .verif-aksi select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 16px;
+    background-color: var(--biru-muda);
+    background-image: none;
+    border-color: transparent;
+  }
+
+  .verif-aksi select::picker-icon {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231f4e9c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    display: flex;
+    transition: rotate 0.25s ease;
+  }
+
+  .verif-aksi select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  .verif-aksi select::picker(select) {
+    margin-top: 8px;
+    padding: 8px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--putih);
+    box-shadow: 0 14px 36px rgb(22 55 110 / 0.22);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+
+  .verif-aksi select:open::picker(select) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    .verif-aksi select:open::picker(select) {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  .verif-aksi select option {
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    color: var(--teks);
+    cursor: pointer;
+  }
+
+  .verif-aksi select option:hover,
+  .verif-aksi select option:checked {
+    background: var(--biru-muda);
+  }
+
+  .verif-aksi select option:checked {
+    font-weight: 600;
+    color: var(--biru-tua);
+  }
+
+  .verif-aksi select option::checkmark {
+    color: var(--kuning);
+  }
+}

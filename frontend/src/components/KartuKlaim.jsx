@@ -103,26 +103,34 @@ function KartuKlaim({ klaim, mode, onSelesai, onSinkron }) {
         </span>
         <h3>{klaim.namaBarang}</h3>
         <dl>
-          <dt>Ciri barang menurut pelapor</dt>
-          <dd>{klaim.deskripsiBarang || "-"}</dd>
-          <dt>Ciri khusus menurut pengklaim</dt>
-          <dd>{klaim.ciriKhusus}</dd>
+          <div className="info">
+            <dt>Ciri barang menurut pelapor</dt>
+            <dd>{klaim.deskripsiBarang || "-"}</dd>
+          </div>
+          <div className="info">
+            <dt>Ciri khusus menurut pengklaim</dt>
+            <dd>{klaim.ciriKhusus}</dd>
+          </div>
           {klaim.namaBarangHilang && (
-            <>
+            <div className="info">
               <dt>Tertaut ke laporan kehilangan</dt>
               <dd>
                 {klaim.namaBarangHilang} · terakhir dilihat di{" "}
                 {klaim.lokasiTerakhirHilang}
               </dd>
-            </>
+            </div>
           )}
-          <dt>Pengklaim</dt>
-          <dd>
-            {klaim.namaPengklaim}
-            {klaim.noWaPengklaim ? ` · ${klaim.noWaPengklaim}` : ""}
-          </dd>
-          <dt>Tanggal klaim</dt>
-          <dd>{formatTanggal(klaim.tanggal)}</dd>
+          <div className="info">
+            <dt>Pengklaim</dt>
+            <dd>
+              {klaim.namaPengklaim}
+              {klaim.noWaPengklaim ? ` · ${klaim.noWaPengklaim}` : ""}
+            </dd>
+          </div>
+          <div className="info">
+            <dt>Tanggal klaim</dt>
+            <dd>{formatTanggal(klaim.tanggal)}</dd>
+          </div>
         </dl>
 
         <Alert message={error.message} details={error.details} />

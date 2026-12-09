@@ -56,15 +56,19 @@ function KartuVerifikasi({ laporan, loker, onSelesai, onSinkron }) {
         <h3>{laporan.namaBarang}</h3>
         <p className="deskripsi">{laporan.deskripsi}</p>
         <dl>
-          <dt>Lokasi penitipan</dt>
-          <dd>{laporan.lokasiPenitipan}</dd>
-          <dt>Tanggal lapor</dt>
-          <dd>{formatTanggal(laporan.tanggal)}</dd>
+          <div className="info">
+            <dt>Lokasi penitipan</dt>
+            <dd>{laporan.lokasiPenitipan}</dd>
+          </div>
+          <div className="info">
+            <dt>Tanggal lapor</dt>
+            <dd>{formatTanggal(laporan.tanggal)}</dd>
+          </div>
           {laporan.kontak && (
-            <>
+            <div className="info">
               <dt>Kontak pelapor</dt>
               <dd>{laporan.kontak}</dd>
-            </>
+            </div>
           )}
         </dl>
 
