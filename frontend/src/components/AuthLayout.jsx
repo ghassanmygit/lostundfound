@@ -1,9 +1,9 @@
 import Footer from "./Footer";
 import "./AuthLayout.css";
 
-function AuthLayout({ title, subtitle, buka, onToggle, children }) {
+function AuthLayout({ title, subtitle, buka, onToggle, ringkas, children }) {
   return (
-    <div className="auth">
+    <div className={`auth ${ringkas ? "auth--ringkas" : ""}`}>
       <div className="auth-body">
         <aside className="auth-brand">
           <img

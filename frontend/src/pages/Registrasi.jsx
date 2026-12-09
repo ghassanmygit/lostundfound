@@ -70,6 +70,7 @@ function Registrasi() {
     <AuthLayout
       title="Daftar"
       subtitle="Untuk mahasiswa, dosen, dan staf UIN Jakarta"
+      ringkas
     >
       <form onSubmit={handleSubmit} noValidate>
         <Alert message={error.message} details={error.details} />
@@ -107,28 +108,30 @@ function Registrasi() {
           value={form.noWa}
           onChange={setField("noWa")}
         />
-        <FormField
-          id="password"
-          label="Kata Sandi"
-          icon="lock"
-          type="password"
-          autoComplete="new-password"
-          placeholder="8-72 karakter"
-          value={form.password}
-          onChange={setField("password")}
-          required
-        />
-        <FormField
-          id="konfirmasi"
-          label="Ulangi Kata Sandi"
-          icon="lock"
-          type="password"
-          autoComplete="new-password"
-          placeholder="Ulangi kata sandi"
-          value={form.konfirmasi}
-          onChange={setField("konfirmasi")}
-          required
-        />
+        <div className="field-dua">
+          <FormField
+            id="password"
+            label="Kata Sandi"
+            icon="lock"
+            type="password"
+            autoComplete="new-password"
+            placeholder="8-72 karakter"
+            value={form.password}
+            onChange={setField("password")}
+            required
+          />
+          <FormField
+            id="konfirmasi"
+            label="Ulangi Kata Sandi"
+            icon="lock"
+            type="password"
+            autoComplete="new-password"
+            placeholder="Ulangi kata sandi"
+            value={form.konfirmasi}
+            onChange={setField("konfirmasi")}
+            required
+          />
+        </div>
 
         <button className="btn" type="submit" disabled={loading}>
           {loading ? "Memproses..." : "Daftar"}

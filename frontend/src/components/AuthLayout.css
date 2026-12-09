@@ -272,3 +272,52 @@
     box-shadow: none;
   }
 }
+
+.auth-form .field-hint {
+  padding-left: 14px;
+}
+
+@media (max-width: 899px) {
+  .auth--ringkas .auth-brand {
+    flex: none;
+    gap: 2px;
+    padding: 20px 24px 44px;
+  }
+
+  .auth--ringkas .auth-logo {
+    width: 68px;
+    height: 68px;
+    padding: 6px;
+    border-radius: 20px;
+  }
+
+  .auth--ringkas .auth-brand h2 {
+    margin-top: 6px;
+    font-size: 1.15rem;
+  }
+
+  .auth--ringkas .auth-univ {
+    font-size: 0.75rem;
+  }
+
+  .auth--ringkas .auth-panel {
+    flex: 1;
+    margin-top: -24px;
+  }
+
+  .auth--ringkas .auth-form h1 {
+    font-size: 1.8rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .auth--ringkas .auth-form {
+    max-width: 520px;
+  }
+
+  .field-dua {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 14px;
+  }
+}
