@@ -209,14 +209,6 @@ textarea.control {
   box-shadow: 0 6px 16px rgb(22 55 110 / 0.25);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .btn,
-  .navbar-keluar,
-  .navbar-menu a {
-    transition: none;
-  }
-}
-
 @supports (appearance: base-select) {
   select.control,
   select.control::picker(select) {

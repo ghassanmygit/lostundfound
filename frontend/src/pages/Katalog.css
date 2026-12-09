@@ -265,12 +265,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .kartu-skeleton {
-    animation: none;
-  }
-}
-
 .paging {
   display: flex;
   align-items: center;
@@ -419,8 +413,6 @@
   }
 }
 
-/* Dropdown kategori: daftar pilihan bergaya penuh di browser yang mendukung
-   (Chrome/Edge/Brave terbaru). Browser lain memakai dropdown bawaan. */
 @supports (appearance: base-select) {
   .filter select,
   .filter select::picker(select) {

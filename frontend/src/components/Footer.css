@@ -119,10 +119,3 @@ footer.footer {
   text-decoration: none;
   background: rgb(255 255 255 / 0.14);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .footer-detail,
-  .footer-bar svg {
-    transition: none;
-  }
-}
