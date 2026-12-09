@@ -36,3 +36,18 @@
   line-height: 1.5;
   color: var(--teks-redup);
 }
+
+/* ===== Gaya baru: klaim saya ===== */
+.status-selesai {
+  color: #1b6b3a;
+  background: #e6f6ec;
+}
+
+.klaim-ket {
+  margin: 10px 0 0;
+  padding: 8px 14px;
+  border-radius: 14px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  background: var(--biru-muda);
+}

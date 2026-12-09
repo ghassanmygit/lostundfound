@@ -72,3 +72,46 @@
 .field:has(.foto-input:focus-visible) .foto-drop {
   border-color: var(--biru);
 }
+
+/* ===== Gaya baru: kartu form lapor ===== */
+.tab {
+  padding: 6px;
+  box-shadow: 0 4px 14px rgb(22 55 110 / 0.1);
+}
+
+.tab button {
+  padding: 11px 8px;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.tab button:hover:not(.aktif) {
+  color: var(--biru-tua);
+  background: var(--biru-muda);
+}
+
+.lapor-kartu {
+  padding: 28px 24px 30px;
+  border-radius: 32px;
+  box-shadow: 0 10px 30px rgb(22 55 110 / 0.14);
+}
+
+.foto-drop {
+  min-height: 160px;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 22px;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.foto-drop:hover {
+  border-color: var(--biru);
+  background: #dde8f9;
+}
+
+.foto-drop img {
+  border-radius: 16px;
+}

@@ -50,6 +50,19 @@ function Registrasi() {
   if (berhasil) {
     return (
       <AuthLayout title="Cek Email" subtitle="Satu langkah lagi">
+        <div className="auth-sukses-ikon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3" y="5" width="18" height="14" rx="3" />
+            <path d="M4 8l8 6 8-6" />
+          </svg>
+        </div>
         <Alert
           type="ok"
           message={`Registrasi berhasil. Kami mengirim tautan verifikasi ke ${form.email}. Aktifkan akun lewat tautan itu sebelum masuk.`}
