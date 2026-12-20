@@ -8,6 +8,7 @@ import Katalog from "./pages/Katalog";
 import LaporBarang from "./pages/LaporBarang";
 import LaporanSaya from "./pages/LaporanSaya";
 import Login from "./pages/Login";
+import VerifikasiEmail from "./pages/VerifikasiEmail";
 import LoginPetugas from "./pages/LoginPetugas";
 import Registrasi from "./pages/Registrasi";
 import KlaimSaya from "./pages/KlaimSaya";
@@ -20,6 +21,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/katalog" replace />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/verifikasi-email" element={<VerifikasiEmail />} />
         <Route path="/petugas" element={<LoginPetugas />} />
         <Route path="/registrasi" element={<Registrasi />} />
         <Route
