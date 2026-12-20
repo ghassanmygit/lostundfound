@@ -6,6 +6,7 @@ const {
 } = require("../utils/validators");
 const { withTransaction } = require("../utils/transaction");
 const { validateIdLaporan } = require("../utils/verifikasiValidators");
+const { simpanFoto, hapusFoto } = require("../utils/fotoStorage");
 
 const jenisLaporanTemuan = "temuan";
 const jenisLaporanHilang = "hilang";
@@ -20,16 +21,23 @@ const createLaporanTemuan = async (idPengguna, data, file) => {
   const { isValid, errors } = validateLaporanTemuan(data, file);
   if (!isValid) throw new AppError("Validasi gagal", 400, errors);
 
-  const idLaporan = await laporanModel.insertLaporan({
-    idPengguna,
-    jenisLaporan: jenisLaporanTemuan,
-    namaBarang: data.namaBarang.trim(),
-    kategori: data.kategori,
-    deskripsi: trimOrNull(data.deskripsi),
-    lokasiPenitipan: data.lokasiPenitipan.trim(),
-    fotoBarang: file.filename,
-    status: statusTemuanAwal,
-  });
+  const hasil = await simpanFoto(file);
+  let idLaporan;
+  try {
+    idLaporan = await laporanModel.insertLaporan({
+      idPengguna,
+      jenisLaporan: jenisLaporanTemuan,
+      namaBarang: data.namaBarang.trim(),
+      kategori: data.kategori,
+      deskripsi: trimOrNull(data.deskripsi),
+      lokasiPenitipan: data.lokasiPenitipan.trim(),
+      fotoBarang: hasil.nilai,
+      status: statusTemuanAwal,
+    });
+  } catch (err) {
+    await hapusFoto(hasil);
+    throw err;
+  }
 
   return laporanModel.findLaporanById(idLaporan);
 };
@@ -38,17 +46,24 @@ const createLaporanHilang = async (idPengguna, data, file) => {
   const { isValid, errors } = validateLaporanHilang(data, file);
   if (!isValid) throw new AppError("Validasi gagal", 400, errors);
 
-  const idLaporan = await laporanModel.insertLaporan({
-    idPengguna,
-    jenisLaporan: jenisLaporanHilang,
-    namaBarang: data.namaBarang.trim(),
-    kategori: data.kategori,
-    deskripsi: trimOrNull(data.deskripsi),
-    lokasiTerakhir: data.lokasiTerakhir.trim(),
-    kontak: data.kontak.trim(),
-    fotoBarang: file ? file.filename : null,
-    status: statusHilangAwal,
-  });
+  const hasil = file ? await simpanFoto(file) : null;
+  let idLaporan;
+  try {
+    idLaporan = await laporanModel.insertLaporan({
+      idPengguna,
+      jenisLaporan: jenisLaporanHilang,
+      namaBarang: data.namaBarang.trim(),
+      kategori: data.kategori,
+      deskripsi: trimOrNull(data.deskripsi),
+      lokasiTerakhir: data.lokasiTerakhir.trim(),
+      kontak: data.kontak.trim(),
+      fotoBarang: hasil ? hasil.nilai : null,
+      status: statusHilangAwal,
+    });
+  } catch (err) {
+    await hapusFoto(hasil);
+    throw err;
+  }
 
   return laporanModel.findLaporanById(idLaporan);
 };

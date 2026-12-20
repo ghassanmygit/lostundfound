@@ -5,7 +5,13 @@ export const formatTanggal = (value) =>
     year: "numeric",
   });
 
-export const urlFoto = (namaFile) => (namaFile ? `/uploads/${namaFile}` : null);
+export const urlFoto = (namaFile) => {
+  if (!namaFile) return null;
+  if (namaFile.startsWith("http://") || namaFile.startsWith("https://")) {
+    return namaFile;
+  }
+  return `/uploads/${namaFile}`;
+};
 
 export const kategoriList = [
   "elektronik",

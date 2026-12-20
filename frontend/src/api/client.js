@@ -1,4 +1,5 @@
 const tokenKey = "token";
+const apiBase = import.meta.env.VITE_API_URL ?? "";
 
 export const saveToken = (token) => localStorage.setItem(tokenKey, token);
 export const getToken = () => localStorage.getItem(tokenKey);
@@ -13,7 +14,7 @@ export const apiRequest = async (
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body && !isForm) headers["Content-Type"] = "application/json";
 
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${apiBase}/api${path}`, {
     method,
     headers,
     body: body && !isForm ? JSON.stringify(body) : body,

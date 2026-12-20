@@ -1,11 +1,8 @@
-const fs = require("fs");
 const multer = require("multer");
 const AppError = require("./appError");
 const { maxImageSizeMb } = require("./validators");
 
 const errorHandler = (err, req, res, next) => {
-  if (req.file) fs.unlink(req.file.path, () => {});
-
   if (err instanceof multer.MulterError) {
     const message =
       err.code === "LIMIT_FILE_SIZE"

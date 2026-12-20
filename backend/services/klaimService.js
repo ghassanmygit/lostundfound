@@ -2,6 +2,7 @@ const klaimModel = require("../models/klaimModel");
 const laporanModel = require("../models/laporanModel");
 const AppError = require("../utils/appError");
 const { validateKlaim } = require("../utils/klaimValidators");
+const { simpanFoto, hapusFoto } = require("../utils/fotoStorage");
 
 const statusKlaimPending = "Pending";
 // Hanya barang yang sudah diverifikasi Satpam (tampil di katalog) yang bisa diklaim.
@@ -56,14 +57,21 @@ const createKlaim = async (idPengklaim, data, file) => {
     }
   }
 
-  const idKlaim = await klaimModel.insertKlaim({
-    idLaporan,
-    idPengklaim,
-    idLaporanHilang,
-    fotoBukti: file.filename,
-    ciriKhusus: data.ciriKhusus.trim(),
-    status: statusKlaimPending,
-  });
+  const hasil = await simpanFoto(file);
+  let idKlaim;
+  try {
+    idKlaim = await klaimModel.insertKlaim({
+      idLaporan,
+      idPengklaim,
+      idLaporanHilang,
+      fotoBukti: hasil.nilai,
+      ciriKhusus: data.ciriKhusus.trim(),
+      status: statusKlaimPending,
+    });
+  } catch (err) {
+    await hapusFoto(hasil);
+    throw err;
+  }
 
   return klaimModel.tanpaKolomNotifikasi(
     await klaimModel.findKlaimById(idKlaim),

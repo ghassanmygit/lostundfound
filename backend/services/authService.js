@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const penggunaModel = require("../models/penggunaModel");
 const AppError = require("../utils/appError");
 const { signToken } = require("../utils/token");
+const { kirimEmail } = require("../utils/mailer");
 const {
   validateRegistrasi,
   validateLogin,
@@ -13,9 +14,32 @@ const roleDefault = "civitas";
 const statusPending = "pending";
 const statusAktif = "aktif";
 const saltRounds = 10;
+const subjekVerifikasi = "Verifikasi akun Lost & Found";
 
 const buildTautanVerifikasi = (tokenVerifikasi) =>
   `${process.env.APP_BASE_URL}/api/auth/verifikasi?token=${tokenVerifikasi}`;
+
+const escapeHtml = (value) =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const kirimTautanVerifikasi = (email, nama, tokenVerifikasi) => {
+  const tautan = buildTautanVerifikasi(tokenVerifikasi);
+  const namaAman = escapeHtml(nama);
+  const tautanAman = escapeHtml(tautan);
+  kirimEmail({
+    to: email,
+    subject: subjekVerifikasi,
+    html: `<p>Halo ${namaAman},</p>
+<p>Silakan verifikasi akun Lost &amp; Found Anda dengan menekan tombol berikut.</p>
+<p><a href="${tautanAman}">Verifikasi akun</a></p>
+<p>Atau salin tautan ini ke peramban: ${tautanAman}</p>`,
+    text: `Halo ${nama},\n\nSilakan verifikasi akun Lost & Found Anda dengan membuka tautan berikut:\n${tautan}\n`,
+  });
+};
 
 const registrasi = async (data) => {
   const { isValid, errors } = validateRegistrasi(data);
@@ -37,9 +61,7 @@ const registrasi = async (data) => {
     tokenVerifikasi,
   });
 
-  console.log(
-    `[VERIFIKASI] ${email}: ${buildTautanVerifikasi(tokenVerifikasi)}`,
-  );
+  kirimTautanVerifikasi(email, data.nama.trim(), tokenVerifikasi);
 
   return {
     idPengguna,
@@ -111,9 +133,7 @@ const kirimUlangVerifikasi = async (data) => {
       pengguna.idPengguna,
       tokenVerifikasi,
     );
-    console.log(
-      `[VERIFIKASI] ${email}: ${buildTautanVerifikasi(tokenVerifikasi)}`,
-    );
+    kirimTautanVerifikasi(email, pengguna.nama, tokenVerifikasi);
   }
 };
 
