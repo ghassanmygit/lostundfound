@@ -7,7 +7,7 @@ const allowedCategories = [
 ];
 const allowedImageTypes = ["image/jpeg", "image/png"];
 
-const maxImageSizeMb = 5;
+const maxImageSizeMb = 4;
 const maxImageSizeBytes = maxImageSizeMb * 1024 * 1024;
 
 const maxNamaBarangLength = 100;

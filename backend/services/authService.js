@@ -26,11 +26,11 @@ const escapeHtml = (value) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const kirimTautanVerifikasi = (email, nama, tokenVerifikasi) => {
+const kirimTautanVerifikasi = async (email, nama, tokenVerifikasi) => {
   const tautan = buildTautanVerifikasi(tokenVerifikasi);
   const namaAman = escapeHtml(nama);
   const tautanAman = escapeHtml(tautan);
-  kirimEmail({
+  await kirimEmail({
     to: email,
     subject: subjekVerifikasi,
     html: `<p>Halo ${namaAman},</p>
@@ -61,7 +61,7 @@ const registrasi = async (data) => {
     tokenVerifikasi,
   });
 
-  kirimTautanVerifikasi(email, data.nama.trim(), tokenVerifikasi);
+  await kirimTautanVerifikasi(email, data.nama.trim(), tokenVerifikasi);
 
   return {
     idPengguna,
@@ -133,7 +133,7 @@ const kirimUlangVerifikasi = async (data) => {
       pengguna.idPengguna,
       tokenVerifikasi,
     );
-    kirimTautanVerifikasi(email, pengguna.nama, tokenVerifikasi);
+    await kirimTautanVerifikasi(email, pengguna.nama, tokenVerifikasi);
   }
 };
 

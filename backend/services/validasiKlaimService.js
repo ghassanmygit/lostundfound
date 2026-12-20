@@ -35,10 +35,10 @@ const getKlaimMenunggu = async (connection, idKlaim) => {
 
 const getKlaimPending = () => klaimModel.findKlaimByStatus(statusKlaimPending);
 
-// Setelah commit. Tidak ditunggu, dan kirimWA tidak melempar.
-const beriTahuPengklaim = (klaim, pesan) => {
+// Setelah commit. kirimWA tidak melempar.
+const beriTahuPengklaim = async (klaim, pesan) => {
   if (!klaim) return;
-  kirimWA(klaim.noWaPengklaim, pesan);
+  await kirimWA(klaim.noWaPengklaim, pesan);
 };
 
 const setujuiKlaim = async (idValidator, idKlaimParam) => {
@@ -80,7 +80,7 @@ const setujuiKlaim = async (idValidator, idKlaimParam) => {
   });
 
   const klaim = await klaimModel.findKlaimById(idKlaim);
-  beriTahuPengklaim(
+  await beriTahuPengklaim(
     klaim,
     pesanKlaimDisetujui({
       nama: klaim?.namaPengklaim,
@@ -105,7 +105,7 @@ const tolakKlaim = async (idValidator, idKlaimParam, data) => {
   });
 
   const klaim = await klaimModel.findKlaimById(idKlaim);
-  beriTahuPengklaim(
+  await beriTahuPengklaim(
     klaim,
     pesanKlaimDitolak({
       nama: klaim?.namaPengklaim,

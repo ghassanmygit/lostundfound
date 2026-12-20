@@ -20,7 +20,7 @@ function FotoField({ id, label, file, onChange }) {
         {preview ? (
           <img src={preview} alt="Pratinjau foto barang" />
         ) : (
-          <span>Ketuk untuk memilih foto (JPG atau PNG, maks 5 MB)</span>
+          <span>Ketuk untuk memilih foto (JPG atau PNG, maks 4 MB)</span>
         )}
       </label>
       <input
