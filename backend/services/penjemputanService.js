@@ -1,6 +1,7 @@
 const klaimModel = require("../models/klaimModel");
 const laporanModel = require("../models/laporanModel");
 const lokerModel = require("../models/lokerModel");
+const riwayatModel = require("../models/riwayatModel");
 const AppError = require("../utils/appError");
 const { withTransaction } = require("../utils/transaction");
 const { validateIdKlaim } = require("../utils/klaimValidators");
@@ -23,7 +24,7 @@ const getKandidatHilang = async (idKlaimParam) => {
   return klaimModel.findKandidatHilang(Number(idKlaimParam));
 };
 
-const konfirmasiPenjemputan = async (idKlaimParam, data = {}) => {
+const konfirmasiPenjemputan = async (idSatpam, idKlaimParam, data = {}) => {
   const errors = validateIdKlaim(idKlaimParam);
   const pilihan = data.idLaporanHilang;
   if (
@@ -81,6 +82,12 @@ const konfirmasiPenjemputan = async (idKlaimParam, data = {}) => {
       statusBarangSelesai,
     );
     await klaimModel.updateStatusKlaim(connection, idKlaim, statusKlaimSelesai);
+    await riwayatModel.insertAktivitas(connection, {
+      jenisAktivitas: "BARANG_DISERAHKAN",
+      idLaporan: klaim.idLaporan,
+      idKlaim,
+      idPelaku: idSatpam,
+    });
 
     // Laporan hilang yang ditautkan pengklaim ikut ditutup otomatis.
     const idHilang =
@@ -105,6 +112,12 @@ const konfirmasiPenjemputan = async (idKlaimParam, data = {}) => {
         hilang.idLaporan,
         statusBarangSelesai,
       );
+      await riwayatModel.insertAktivitas(connection, {
+        jenisAktivitas: "HILANG_DITUTUP",
+        idLaporan: hilang.idLaporan,
+        idKlaim,
+        idPelaku: idSatpam,
+      });
     }
   });
 

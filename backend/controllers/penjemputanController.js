@@ -7,6 +7,7 @@ const getDaftarPenjemputan = async (req, res) => {
 
 const konfirmasiPenjemputan = async (req, res) => {
   const klaim = await penjemputanService.konfirmasiPenjemputan(
+    req.user.idPengguna,
     req.params.id,
     req.body,
   );

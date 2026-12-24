@@ -18,12 +18,13 @@ const insertLaporan = async ({
   kontak,
   fotoBarang,
   status,
+  connection = db,
 }) => {
   const sql = `INSERT INTO laporan
     (id_pelapor, jenis_laporan, nama_barang, kategori, deskripsi,
      lokasi_penitipan, lokasi_terakhir, kontak, tanggal, foto_barang, status)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?)`;
-  const [result] = await db.execute(sql, [
+  const [result] = await connection.execute(sql, [
     idPengguna,
     jenisLaporan,
     namaBarang,
@@ -38,9 +39,9 @@ const insertLaporan = async ({
   return result.insertId;
 };
 
-const findLaporanById = async (idLaporan) => {
+const findLaporanById = async (idLaporan, connection = db) => {
   const sql = `SELECT ${selectFields} FROM laporan WHERE id_laporan = ?`;
-  const [rows] = await db.execute(sql, [idLaporan]);
+  const [rows] = await connection.execute(sql, [idLaporan]);
   return rows[0] ?? null;
 };
 

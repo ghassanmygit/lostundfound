@@ -13,12 +13,13 @@ const insertKlaim = async ({
   fotoBukti,
   ciriKhusus,
   status,
+  connection = db,
 }) => {
   const sql = `INSERT INTO klaim
     (id_laporan, id_laporan_hilang, id_pengklaim, foto_bukti, ciri_khusus,
      status, tanggal)
     VALUES (?, ?, ?, ?, ?, ?, NOW())`;
-  const [result] = await db.execute(sql, [
+  const [result] = await connection.execute(sql, [
     idLaporan,
     idLaporanHilang ?? null,
     idPengklaim,
@@ -61,10 +62,10 @@ const findKlaimByPengklaim = async (idPengklaim) => {
   return rows;
 };
 
-const existsKlaimByStatus = async (idLaporan, idPengklaim, status) => {
+const existsKlaimByStatus = async (idLaporan, idPengklaim, status, connection = db) => {
   const sql = `SELECT 1 FROM klaim
     WHERE id_laporan = ? AND id_pengklaim = ? AND status = ? LIMIT 1`;
-  const [rows] = await db.execute(sql, [idLaporan, idPengklaim, status]);
+  const [rows] = await connection.execute(sql, [idLaporan, idPengklaim, status]);
   return rows.length > 0;
 };
 
@@ -117,11 +118,17 @@ const tolakKlaimLain = async (
   connection,
   { idLaporan, kecualiIdKlaim, statusAwal, statusBaru, idValidator, alasan },
 ) => {
+  const [klaimLain] = await connection.execute(
+    `SELECT id_klaim AS idKlaim FROM klaim
+     WHERE id_laporan = ? AND status = ? AND id_klaim <> ? FOR UPDATE`,
+    [idLaporan, statusAwal, kecualiIdKlaim],
+  );
   await connection.execute(
     `UPDATE klaim SET status = ?, id_validator = ?, alasan_penolakan = ?
      WHERE id_laporan = ? AND status = ? AND id_klaim <> ?`,
     [statusBaru, idValidator, alasan, idLaporan, statusAwal, kecualiIdKlaim],
   );
+  return klaimLain.map(({ idKlaim }) => idKlaim);
 };
 
 const updateStatusKlaim = async (connection, idKlaim, status) => {

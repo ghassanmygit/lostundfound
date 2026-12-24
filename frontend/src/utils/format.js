@@ -5,6 +5,16 @@ export const formatTanggal = (value) =>
     year: "numeric",
   });
 
+export const formatWaktu = (value) =>
+  new Date(value).toLocaleString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  });
+
 export const urlFoto = (namaFile) => {
   if (!namaFile) return null;
   if (namaFile.startsWith("http://") || namaFile.startsWith("https://")) {

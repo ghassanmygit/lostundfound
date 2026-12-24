@@ -1,4 +1,5 @@
 const laporanModel = require("../models/laporanModel");
+const riwayatModel = require("../models/riwayatModel");
 const AppError = require("../utils/appError");
 const {
   validateLaporanTemuan,
@@ -24,15 +25,24 @@ const createLaporanTemuan = async (idPengguna, data, file) => {
   const hasil = await simpanFoto(file);
   let idLaporan;
   try {
-    idLaporan = await laporanModel.insertLaporan({
-      idPengguna,
-      jenisLaporan: jenisLaporanTemuan,
-      namaBarang: data.namaBarang.trim(),
-      kategori: data.kategori,
-      deskripsi: trimOrNull(data.deskripsi),
-      lokasiPenitipan: data.lokasiPenitipan.trim(),
-      fotoBarang: hasil.nilai,
-      status: statusTemuanAwal,
+    idLaporan = await withTransaction(async (connection) => {
+      const id = await laporanModel.insertLaporan({
+        idPengguna,
+        jenisLaporan: jenisLaporanTemuan,
+        namaBarang: data.namaBarang.trim(),
+        kategori: data.kategori,
+        deskripsi: trimOrNull(data.deskripsi),
+        lokasiPenitipan: data.lokasiPenitipan.trim(),
+        fotoBarang: hasil.nilai,
+        status: statusTemuanAwal,
+        connection,
+      });
+      await riwayatModel.insertAktivitas(connection, {
+        jenisAktivitas: "LAPORAN_TEMUAN_DIBUAT",
+        idLaporan: id,
+        idPelaku: idPengguna,
+      });
+      return id;
     });
   } catch (err) {
     await hapusFoto(hasil);
@@ -49,16 +59,25 @@ const createLaporanHilang = async (idPengguna, data, file) => {
   const hasil = file ? await simpanFoto(file) : null;
   let idLaporan;
   try {
-    idLaporan = await laporanModel.insertLaporan({
-      idPengguna,
-      jenisLaporan: jenisLaporanHilang,
-      namaBarang: data.namaBarang.trim(),
-      kategori: data.kategori,
-      deskripsi: trimOrNull(data.deskripsi),
-      lokasiTerakhir: data.lokasiTerakhir.trim(),
-      kontak: data.kontak.trim(),
-      fotoBarang: hasil ? hasil.nilai : null,
-      status: statusHilangAwal,
+    idLaporan = await withTransaction(async (connection) => {
+      const id = await laporanModel.insertLaporan({
+        idPengguna,
+        jenisLaporan: jenisLaporanHilang,
+        namaBarang: data.namaBarang.trim(),
+        kategori: data.kategori,
+        deskripsi: trimOrNull(data.deskripsi),
+        lokasiTerakhir: data.lokasiTerakhir.trim(),
+        kontak: data.kontak.trim(),
+        fotoBarang: hasil ? hasil.nilai : null,
+        status: statusHilangAwal,
+        connection,
+      });
+      await riwayatModel.insertAktivitas(connection, {
+        jenisAktivitas: "LAPORAN_HILANG_DIBUAT",
+        idLaporan: id,
+        idPelaku: idPengguna,
+      });
+      return id;
     });
   } catch (err) {
     await hapusFoto(hasil);
@@ -101,6 +120,11 @@ const tandaiHilangDitemukan = async (idPengguna, idLaporanParam) => {
       idLaporan,
       statusSelesai,
     );
+    await riwayatModel.insertAktivitas(connection, {
+      jenisAktivitas: "HILANG_DITEMUKAN",
+      idLaporan,
+      idPelaku: idPengguna,
+    });
   });
 
   return laporanModel.findLaporanById(idLaporan);

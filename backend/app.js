@@ -13,6 +13,7 @@ const laporanRoutes = require("./routes/laporanRoutes");
 const lokerRoutes = require("./routes/lokerRoutes");
 const katalogRoutes = require("./routes/katalogRoutes");
 const klaimRoutes = require("./routes/klaimRoutes");
+const riwayatRoutes = require("./routes/riwayatRoutes");
 const errorHandler = require("./utils/errorHandler");
 
 const app = express();
@@ -45,6 +46,7 @@ app.use("/api/laporan", laporanRoutes);
 app.use("/api/loker", lokerRoutes);
 app.use("/api/katalog", katalogRoutes);
 app.use("/api/klaim", klaimRoutes);
+app.use("/api/riwayat", riwayatRoutes);
 app.use("/uploads", express.static(path.resolve("uploads")));
 
 app.get("/api/health", (req, res) => {

@@ -24,7 +24,11 @@ const verifikasiLaporan = async (req, res) => {
 };
 
 const tolakLaporan = async (req, res) => {
-  const laporan = await verifikasiService.tolakLaporan(req.params.id, req.body);
+  const laporan = await verifikasiService.tolakLaporan(
+    req.user.idPengguna,
+    req.params.id,
+    req.body,
+  );
   res.json({ success: true, message: "Laporan ditolak", data: laporan });
 };
 

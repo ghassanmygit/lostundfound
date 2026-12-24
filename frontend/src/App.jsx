@@ -13,6 +13,7 @@ import LoginPetugas from "./pages/LoginPetugas";
 import Registrasi from "./pages/Registrasi";
 import KlaimSaya from "./pages/KlaimSaya";
 import KlaimSatpam from "./pages/KlaimSatpam";
+import RiwayatSatpam from "./pages/RiwayatSatpam";
 import PublicLayout from "./components/PublicLayout";
 
 function App() {
@@ -50,6 +51,7 @@ function App() {
           <Route element={<RoleRoute role="satpam" />}>
             <Route path="/satpam" element={<DashboardSatpam />} />
             <Route path="/satpam/klaim" element={<KlaimSatpam />} />
+            <Route path="/satpam/riwayat" element={<RiwayatSatpam />} />
           </Route>
         </Route>
 

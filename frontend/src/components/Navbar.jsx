@@ -49,6 +49,7 @@ function Navbar() {
                 Verifikasi
               </NavLink>
               <NavLink to="/satpam/klaim">Klaim</NavLink>
+              <NavLink to="/satpam/riwayat">Riwayat</NavLink>
             </>
           )}
           <NavLink to="/katalog">Temuan</NavLink>

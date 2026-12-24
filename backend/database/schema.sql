@@ -66,6 +66,21 @@ CREATE TABLE IF NOT EXISTS klaim (
   FOREIGN KEY (id_validator) REFERENCES pengguna(id_pengguna)
 );
 
+CREATE TABLE IF NOT EXISTS riwayat_aktivitas (
+  id_aktivitas INT AUTO_INCREMENT PRIMARY KEY,
+  jenis_aktivitas VARCHAR(40) NOT NULL,
+  id_laporan INT NOT NULL,
+  id_klaim INT NULL,
+  id_pelaku INT NULL,
+  keterangan VARCHAR(255) NULL,
+  waktu DATETIME NOT NULL,
+  FOREIGN KEY (id_laporan) REFERENCES laporan(id_laporan),
+  FOREIGN KEY (id_klaim) REFERENCES klaim(id_klaim),
+  FOREIGN KEY (id_pelaku) REFERENCES pengguna(id_pengguna),
+  INDEX idx_riwayat_waktu_aktivitas (waktu, id_aktivitas),
+  INDEX idx_riwayat_laporan_waktu (id_laporan, waktu)
+);
+
 INSERT IGNORE INTO loker (nomor_loker) VALUES
 ('L-01'),('L-02'),('L-03'),('L-04'),('L-05'),('L-06'),('L-07'),('L-08'),
 ('L-09'),('L-10'),('L-11'),('L-12'),('L-13'),('L-14'),('L-15'),('L-16'),

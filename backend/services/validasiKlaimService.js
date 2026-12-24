@@ -1,5 +1,6 @@
 const klaimModel = require("../models/klaimModel");
 const laporanModel = require("../models/laporanModel");
+const riwayatModel = require("../models/riwayatModel");
 const { kirimWA } = require("./waService");
 const AppError = require("../utils/appError");
 const { withTransaction } = require("../utils/transaction");
@@ -64,7 +65,13 @@ const setujuiKlaim = async (idValidator, idKlaimParam) => {
       status: statusKlaimDisetujui,
       idValidator,
     });
-    await klaimModel.tolakKlaimLain(connection, {
+    await riwayatModel.insertAktivitas(connection, {
+      jenisAktivitas: "KLAIM_DISETUJUI",
+      idLaporan: klaim.idLaporan,
+      idKlaim,
+      idPelaku: idValidator,
+    });
+    const klaimDitolak = await klaimModel.tolakKlaimLain(connection, {
       idLaporan: klaim.idLaporan,
       kecualiIdKlaim: idKlaim,
       statusAwal: statusKlaimPending,
@@ -72,6 +79,15 @@ const setujuiKlaim = async (idValidator, idKlaimParam) => {
       idValidator,
       alasan: alasanKlaimLain,
     });
+    for (const idKlaimDitolak of klaimDitolak) {
+      await riwayatModel.insertAktivitas(connection, {
+        jenisAktivitas: "KLAIM_DITOLAK",
+        idLaporan: klaim.idLaporan,
+        idKlaim: idKlaimDitolak,
+        idPelaku: idValidator,
+        keterangan: alasanKlaimLain,
+      });
+    }
     await laporanModel.updateStatusLaporan(
       connection,
       klaim.idLaporan,
@@ -101,6 +117,14 @@ const tolakKlaim = async (idValidator, idKlaimParam, data) => {
       status: statusKlaimDitolak,
       idValidator,
       alasanPenolakan: data.alasan.trim(),
+    });
+    const klaim = await klaimModel.findKlaimStatus(connection, idKlaim);
+    await riwayatModel.insertAktivitas(connection, {
+      jenisAktivitas: "KLAIM_DITOLAK",
+      idLaporan: klaim.idLaporan,
+      idKlaim,
+      idPelaku: idValidator,
+      keterangan: data.alasan.trim(),
     });
   });
 

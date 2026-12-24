@@ -1,6 +1,6 @@
 # Lost & Found — Website Barang Hilang dan Temuan
 
-Repositori untuk Website Lost and Found oleh **Kelompok 6 Rekayasa Perangkat Lunak - 3D**. Sistem terdiri dari backend (Node.js, Express, MySQL) dan frontend (React, Vite) yang mencakup FR-01 (Autentikasi), FR-02 (Manajemen Laporan), FR-03 (Katalog dan Pencarian), FR-04 (Pengajuan Klaim), FR-05 (Validasi Klaim), FR-06 (Manajemen Loker), FR-07 (Verifikasi Laporan Temuan), FR-08 (Notifikasi WhatsApp saat klaim disetujui atau ditolak), FR-09 (Konfirmasi Penjemputan), dan FR-10 (Berbagi Informasi).
+Repositori untuk Website Lost and Found oleh **Kelompok 6 Rekayasa Perangkat Lunak - 3D**. Sistem terdiri dari backend (Node.js, Express, MySQL) dan frontend (React, Vite) yang mencakup FR-01 (Autentikasi), FR-02 (Manajemen Laporan), FR-03 (Katalog dan Pencarian), FR-04 (Pengajuan Klaim), FR-05 (Validasi Klaim), FR-06 (Manajemen Loker), FR-07 (Verifikasi Laporan Temuan), FR-08 (Notifikasi WhatsApp saat klaim disetujui atau ditolak), FR-09 (Konfirmasi Penjemputan), FR-10 (Berbagi Informasi), serta riwayat aktivitas Satpam.
 
 **Anggota:**
 
@@ -337,10 +337,17 @@ Prinsip yang diterapkan: penamaan camelCase, pemisahan tanggung jawab per lapisa
 cd backend
 npm install
 # salin .env.example menjadi .env lalu isi nilainya
+```
+
+`backend/database/schema.sql` menargetkan database `lostundfound`. Pastikan `DB_NAME` di `backend/.env` juga bernilai `lostundfound` sebelum mengimpor schema. Setelah dikonfirmasi, jalankan dari folder `backend/`:
+
+```bash
+node scripts/importSchema.js
+node scripts/backfillRiwayat.js
 npm run dev
 ```
 
-Jalankan perintah dari dalam folder `backend/` karena `.env` dan folder `uploads/` dibaca relatif dari situ. Buat tabel dengan skema di atas lebih dulu.
+Importer membuat schema dan data awal loker. Backfill aman dijalankan ulang; ia hanya menyalin event yang waktunya tersedia pada laporan, klaim, dan penempatan loker lama. Waktu persetujuan, penolakan, dan laporan hilang yang ditemukan sendiri tidak ditebak. Jalankan perintah dari dalam folder `backend/` karena `.env` dan folder `uploads/` dibaca relatif dari situ.
 
 Isi `.env`:
 
@@ -365,6 +372,21 @@ npm run dev
 ```
 
 Frontend berjalan di `http://localhost:5173`. Vite meneruskan `/api` dan `/uploads` ke `http://localhost:3001`, jadi backend harus berjalan lebih dulu. Peran Satpam masuk lewat `/petugas`.
+
+### Riwayat aktivitas Satpam
+
+Halaman `/satpam/riwayat` menyediakan ringkasan status, timeline berfilter, daftar laporan hilang/temuan dan klaim, serta timeline per laporan. Endpoint `GET /api/riwayat/timeline`, `/laporan/:id`, `/hilang`, `/temuan`, `/klaim`, dan `/ringkasan` hanya dapat diakses Satpam.
+
+Untuk menguji alur penuh setelah schema dan backfill:
+
+1. Masuk sebagai civitas dan buat laporan barang temuan dengan foto.
+2. Masuk sebagai Satpam, verifikasi laporan dan pilih loker.
+3. Masuk sebagai civitas lain, ajukan klaim atas barang tersebut.
+4. Sebagai Satpam, setujui klaim.
+5. Sebagai Satpam, konfirmasi penyerahan barang.
+6. Buka **Riwayat** dan pastikan event pembuatan laporan, verifikasi, pengajuan, persetujuan, dan penyerahan muncul. Periksa pula detail laporan dan filter daftar/timeline.
+
+Waktu riwayat dikirim dalam UTC dari backend lalu ditampilkan dengan zona `Asia/Jakarta`. Pengujian formatter dengan timestamp UTC `2025-01-15T12:34:00Z` menghasilkan `15 Januari 2025 pukul 19.34`. Pengaturan zona waktu database tidak diubah; rentang tanggal filter mengikuti tanggal Jakarta.
 
 ### Batasan Saat Ini
 

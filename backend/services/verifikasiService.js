@@ -1,5 +1,6 @@
 const laporanModel = require("../models/laporanModel");
 const lokerModel = require("../models/lokerModel");
+const riwayatModel = require("../models/riwayatModel");
 const AppError = require("../utils/appError");
 const { withTransaction } = require("../utils/transaction");
 const {
@@ -63,12 +64,17 @@ const verifikasiLaporan = async (idSatpam, idLaporanParam, data) => {
     });
     await laporanModel.updateStatusLaporan(connection, idLaporan, statusTersedia);
     await lokerModel.updateStatusLoker(connection, idLoker, statusLokerTerisi);
+    await riwayatModel.insertAktivitas(connection, {
+      jenisAktivitas: "TEMUAN_DIVERIFIKASI",
+      idLaporan,
+      idPelaku: idSatpam,
+    });
   });
 
   return laporanModel.findLaporanById(idLaporan);
 };
 
-const tolakLaporan = async (idLaporanParam, data) => {
+const tolakLaporan = async (idSatpam, idLaporanParam, data) => {
   throwIfInvalid([...validateIdLaporan(idLaporanParam), ...validateTolak(data)]);
   const idLaporan = Number(idLaporanParam);
 
@@ -80,6 +86,12 @@ const tolakLaporan = async (idLaporanParam, data) => {
       statusDitolak,
       data.alasan.trim(),
     );
+    await riwayatModel.insertAktivitas(connection, {
+      jenisAktivitas: "TEMUAN_DITOLAK",
+      idLaporan,
+      idPelaku: idSatpam,
+      keterangan: data.alasan.trim(),
+    });
   });
 
   return laporanModel.findLaporanById(idLaporan);
