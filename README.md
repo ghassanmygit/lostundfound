@@ -54,10 +54,6 @@ npm run dev
 ```
 Frontend: http://localhost:5173. Satpam masuk lewat `/petugas`.
 
-## Dokumentasi lengkap
-
-Kebutuhan fungsional, skema database, temuan code review, dan hasil pengujian ada di branch [`dokumentasi-lama`](../../tree/dokumentasi-lama).
-
 ## Tim
 
 Faiz Abyakta Santoso, Fandy Ahmad Fahrezy, Muhammad Ghassan Dzul Hannan, Yazid Dio Alamgir.
