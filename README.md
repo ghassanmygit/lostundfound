@@ -7,7 +7,7 @@ Lingkungan **pengujian** Website Lost & Found (Kelompok 6 RPL 3D, UIN Syarif Hid
 | Branch | `staging` |
 | Frontend | https://lnf-staging.vercel.app |
 | Backend | https://lnf-staging-api.vercel.app |
-| Cek layanan | `GET <URL backend>/api/health` |
+| Cek layanan | https://lnf-staging-api.vercel.app/api/health |
 
 ## Teknologi
 - Backend: Node.js, Express 5, MySQL (TiDB Cloud), JWT, bcryptjs, multer
